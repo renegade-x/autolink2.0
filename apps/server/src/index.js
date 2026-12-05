@@ -1,15 +1,65 @@
+/**
+ * Process entry: validate env, start HTTP, shut down gracefully on SIGTERM/SIGINT.
+ */
+import process from 'node:process';
+
 import { createApp } from './app.js';
+import { EnvError, getEnv } from './config/env.js';
+import { closePool } from './db/pool.js';
 import { logger } from './lib/logger.js';
 
-const DEFAULT_PORT = 4000;
-const port = Number(process.env.PORT ?? DEFAULT_PORT);
+const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-const server = createApp().listen(port, (error) => {
+function loadEnvOrExit() {
+  try {
+    return getEnv();
+  } catch (error) {
+    if (!(error instanceof EnvError)) throw error;
+    logger.fatal(`${error.message}\nFix .env (see .env.example) and start again.`);
+    process.exit(1);
+  }
+}
+
+/**
+ * Stop accepting connections, let in-flight requests finish, close the pool.
+ * Gives up after 10 s so a stuck request cannot block a deploy (ARCHITECTURE 11).
+ * @param {import('node:http').Server} server
+ * @param {string} signal
+ */
+async function shutdown(server, signal) {
+  logger.info({ signal }, 'Shutting down');
+  const timer = setTimeout(() => {
+    logger.error('Shutdown timed out; exiting');
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+  timer.unref();
+
+  await new Promise((resolve) => {
+    server.close(resolve);
+    server.closeIdleConnections();
+  });
+  await closePool();
+  logger.info('Shutdown complete');
+  process.exit(0);
+}
+
+const env = loadEnvOrExit();
+const server = createApp({ env }).listen(env.PORT, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'API failed to start');
     process.exit(1);
   }
-  logger.info(`API listening on http://localhost:${port}`);
+  logger.info(`API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
-export { server };
+let shuttingDown = false;
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.once(signal, () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    shutdown(server, signal).catch((error) => {
+      logger.error({ err: error }, 'Shutdown failed');
+      process.exit(1);
+    });
+  });
+}

@@ -20,6 +20,9 @@ export default defineProject({
       NODE_ENV: 'test',
       // Code under test that reads DATABASE_URL must hit the test database.
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+      LOG_LEVEL: 'silent',
+      // CI may run without .env; any 32+ character value works for tests.
+      JWT_SECRET: process.env.JWT_SECRET ?? 'test-only-secret-that-is-at-least-32-characters',
     },
   },
 });

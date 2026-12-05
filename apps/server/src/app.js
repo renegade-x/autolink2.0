@@ -1,12 +1,81 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import express from 'express';
+
+import { getEnv, REPO_ROOT } from './config/env.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { httpLogger } from './middleware/httpLogger.js';
+import { notFound } from './middleware/notFound.js';
+import { requestId } from './middleware/requestId.js';
+import { securityHeaders } from './middleware/security.js';
+import { healthRouter } from './modules/health/index.js';
+
+export const CLIENT_DIST = path.join(REPO_ROOT, 'apps/client/dist');
+const JSON_LIMIT = '100kb';
+const ONE_YEAR = '365d';
+
+/** All API routes, mounted under /api. Feature modules are added here phase by phase. */
+function createApiRouter() {
+  const api = express.Router();
+  api.use(healthRouter);
+  api.use(notFound);
+  return api;
+}
+
+/**
+ * Production only: the built client. Hashed assets are cached forever; any other
+ * GET that accepts HTML gets index.html so client-side routes work on reload.
+ * @param {import('express').Express} app
+ * @param {string} distDir
+ */
+function serveClient(app, distDir) {
+  app.use(
+    express.static(distDir, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        const hashed = filePath.includes(`${path.sep}assets${path.sep}`);
+        res.set('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    }),
+  );
+  app.get('/{*path}', (req, res, next) => {
+    if (!req.accepts('html')) return next();
+    res.set('Cache-Control', 'no-cache').sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 /**
  * Builds the Express app without listening, so tests can mount it directly.
- * Middleware, modules and error handling are added in Phase 3.
+ * Pipeline order follows ARCHITECTURE 6.1.
+ * @param {{ env?: ReturnType<typeof getEnv>, clientDist?: string }} [options]
  * @returns {import('express').Express}
  */
-export function createApp() {
+export function createApp({ env = getEnv(), clientDist = CLIENT_DIST } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  // Respect X-Forwarded-* from one proxy hop (Docker / hosting), for rate limits by IP.
+  app.set('trust proxy', 1);
+
+  app.use(requestId);
+  app.use(httpLogger);
+  app.use(securityHeaders);
+  app.use(compression());
+  app.use(express.json({ limit: JSON_LIMIT }));
+  app.use(cookieParser());
+
+  app.use('/api', createApiRouter());
+  // Upload keys are unique per processed file and never reused, so they can be cached forever.
+  app.use(
+    '/uploads',
+    express.static(env.UPLOAD_DIR, { index: false, immutable: true, maxAge: ONE_YEAR }),
+  );
+
+  if (env.isProduction && existsSync(clientDist)) serveClient(app, clientDist);
+
+  app.use(notFound);
+  app.use(errorHandler);
   return app;
 }

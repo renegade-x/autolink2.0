@@ -11,13 +11,19 @@
   "dependencies": {
     "@autolink/shared": "^2.0.0",
     "bcrypt": "^6.0.0",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "helmet": "^8.3.0",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
-    "sharp": "^0.35.6"
+    "pino-http": "^11.0.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "pino-pretty": "^13.2.0"
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2"
   }
 }

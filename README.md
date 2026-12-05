@@ -145,6 +145,9 @@ npm run dev
 
 - Web app: <http://localhost:5173>
 - API: <http://localhost:4000> (the web app proxies `/api` and `/uploads` to it)
+- Health checks: `GET /api/health` (process is up) and `GET /api/ready` (database reachable, 503 otherwise)
+
+The API checks every variable in `.env` at start-up and exits with a list of what to fix if something is missing or invalid.
 
 ### Demo accounts (local development only)
 
@@ -178,6 +181,7 @@ npm test
 
 - **Shared rules:** every validation limit, the 6/7/27/28-day discount thresholds, rounding, every booking status transition for every role, and date handling around Karachi midnight. These tests run with the machine time zone set to New York to prove business dates never depend on where the code runs.
 - **Database:** the test run rebuilds `autolink_test` from the migrations, then checks that the constraints reject bad data: overlapping and same-day-handover bookings, overlapping blackouts, out-of-range review scores, duplicate emails in a different case, inconsistent prices, a second cover photo and more.
+- **Server core:** environment validation, transactions and domain events against the test database, error responses (`{ error, code, details }`, 404 for unknown routes and malformed ids, 422 field details, 500s that never leak internals), security headers, and the module-boundary lint rule.
 - **Server API (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
 - **Client (coming):** component tests for the date picker, price breakdown, uploader, compare tray and forms.
 
@@ -198,8 +202,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | 0   | Repository and tooling                                  | ✅ Done |
 | 1   | Shared package: rules, pricing, status machine, schemas | ✅ Done |
 | 2   | Database: migrations, constraints, seed, reset          | ✅ Done |
-| 3   | Server core: config, errors, logging, health            | Next    |
-| 4   | Auth and users                                          |         |
+| 3   | Server core: config, errors, logging, health            | ✅ Done |
+| 4   | Auth and users                                          | Next    |
 | 5   | Client foundation and design system                     |         |
 | 6   | Dealerships and vehicle management                      |         |
 | 7   | Image upload                                            |         |
