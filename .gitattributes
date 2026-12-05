@@ -1,0 +1,11 @@
+# Keep LF in the working tree on every OS so Prettier (endOfLine: lf) stays clean.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.heic binary
+*.ico binary
+*.woff2 binary

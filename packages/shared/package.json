@@ -1,0 +1,13 @@
+{
+  "name": "@autolink/shared",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Rules shared by client and server: schemas, pricing, booking status machine, constants, formatters",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

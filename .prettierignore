@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+uploads/
+backups/
+package-lock.json
+# Planning documents are hand-formatted; do not reflow them.
+docs/
+AutoLink_PERN_Scope_Brief.md
+CLAUDE.md

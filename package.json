@@ -1,0 +1,45 @@
+{
+  "name": "autolink-pern",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AutoLink 2.0 - car rental marketplace (PostgreSQL, Express, React, Node)",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch --env-file-if-exists=.env apps/server/src/index.js",
+    "dev:client": "npm run dev --workspace @autolink/client",
+    "build": "npm run build --workspace @autolink/client",
+    "start": "cross-env NODE_ENV=production node --env-file-if-exists=.env apps/server/src/index.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "db:migrate": "node scripts/not-yet.js db:migrate 2",
+    "db:migrate:down": "node scripts/not-yet.js db:migrate:down 2",
+    "db:seed": "node scripts/not-yet.js db:seed 2",
+    "db:reset": "node scripts/not-yet.js db:reset 2",
+    "db:seed:load": "node scripts/not-yet.js db:seed:load 16",
+    "db:backup": "node scripts/not-yet.js db:backup 16",
+    "loadtest": "node scripts/not-yet.js loadtest 16"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-import-x": "^4.19.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "vitest": "^5.1.2"
+  }
+}

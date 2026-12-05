@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment (secrets)
+.env
+.env.*
+!.env.example
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Runtime data
+uploads/
+backups/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local-only project files (kept out of the repository by the owner's choice)
+/docs/
+/.claude/
+/CLAUDE.md
+/AutoLink_PERN_Scope_Brief.md
