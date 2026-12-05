@@ -1,3 +1,7 @@
-// Public surface of @autolink/shared. Constants, schemas, pricing, the booking
-// status machine, dates and formatters are exported from here in Phase 1.
-export {};
+// Public surface of @autolink/shared: import everything from '@autolink/shared'.
+export * from './bookingStatus.js';
+export * from './constants.js';
+export * from './dates.js';
+export * from './format.js';
+export * from './pricing.js';
+export * from './schemas/index.js';

@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+
+import { formatDate, formatDateTime, formatDays, formatPKR, formatRange } from '../src/format.js';
+
+describe('formatPKR', () => {
+  it.each([
+    [13300, 'Rs 13,300'],
+    [0, 'Rs 0'],
+    [999, 'Rs 999'],
+    [1330000, 'Rs 1,330,000'],
+    [-500, '-Rs 500'],
+  ])('%i → %s', (amount, expected) => {
+    expect(formatPKR(amount)).toBe(expected);
+  });
+
+  it.each([12.5, Number.NaN, Infinity, '1000', null])(
+    'rejects %s (money is whole PKR)',
+    (value) => {
+      expect(() => formatPKR(value)).toThrow(TypeError);
+    },
+  );
+});
+
+describe('formatDate', () => {
+  it('shows a business date as that calendar day', () => {
+    expect(formatDate('2026-12-11')).toBe('Fri, 11 Dec');
+    expect(formatDate('2026-12-11', 'long')).toBe('11 December 2026');
+  });
+
+  it('shows an instant in Karachi time, not the machine zone', () => {
+    // 00:30 on the 11th in Karachi; still the 10th in New York and UTC.
+    expect(formatDate('2026-12-10T19:30:00Z')).toBe('Fri, 11 Dec');
+    expect(formatDate(new Date('2026-12-10T19:30:00Z'), 'long')).toBe('11 December 2026');
+    expect(formatDateTime('2026-12-10T19:30:00Z')).toBe('Fri, 11 Dec, 00:30');
+  });
+
+  it('rejects unknown styles and invalid values', () => {
+    expect(() => formatDate('2026-12-11', 'short')).toThrow(RangeError);
+    expect(() => formatDate('not a date')).toThrow(RangeError);
+  });
+});
+
+describe('formatRange', () => {
+  it.each([
+    ['2026-12-11', '2026-12-13', '11 to 13 Dec'],
+    ['2026-12-11', '2026-12-11', '11 Dec'],
+    ['2026-11-28', '2026-12-02', '28 Nov to 2 Dec'],
+    ['2026-12-28', '2027-01-02', '28 Dec 2026 to 2 Jan 2027'],
+  ])('%s to %s → %s', (from, to, expected) => {
+    expect(formatRange(from, to)).toBe(expected);
+  });
+});
+
+describe('formatDays', () => {
+  it('uses days, never nights', () => {
+    expect(formatDays(1)).toBe('1 day');
+    expect(formatDays(3)).toBe('3 days');
+  });
+});

@@ -1,0 +1,89 @@
+/**
+ * Display formatters. All money is whole PKR; all dates show in Asia/Karachi.
+ */
+import { tz } from '@date-fns/tz';
+import { format, parseISO } from 'date-fns';
+
+import { APP_TIMEZONE } from './constants.js';
+import { isIsoDate } from './dates.js';
+
+const pkrNumber = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 });
+const inKarachi = tz(APP_TIMEZONE);
+
+/**
+ * Formats whole rupees: 13300 → "Rs 13,300", -500 → "-Rs 500".
+ * @param {number} amount integer PKR
+ * @returns {string}
+ */
+export function formatPKR(amount) {
+  if (!Number.isInteger(amount)) {
+    throw new TypeError(`formatPKR expects whole rupees, got ${amount}`);
+  }
+  const sign = amount < 0 ? '-' : '';
+  return `${sign}Rs ${pkrNumber.format(Math.abs(amount))}`;
+}
+
+/**
+ * A business date ('YYYY-MM-DD') is a calendar day and is shown as-is; an instant
+ * (Date, timestamp or ISO date-time) is converted to Karachi time first.
+ * @param {string | number | Date} value
+ */
+function toDisplayDate(value) {
+  if (isIsoDate(value)) return { date: parseISO(value), options: {} };
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) throw new RangeError(`Invalid date: ${value}`);
+  return { date, options: { in: inKarachi } };
+}
+
+const DATE_PATTERNS = Object.freeze({
+  compact: 'EEE, d MMM', // Fri, 11 Dec
+  long: 'd MMMM yyyy', // 11 December 2026
+});
+
+/**
+ * @param {string | number | Date} value business date or instant
+ * @param {'compact' | 'long'} [style]
+ * @returns {string}
+ */
+export function formatDate(value, style = 'compact') {
+  const pattern = DATE_PATTERNS[style];
+  if (!pattern) throw new RangeError(`Unknown date style "${style}"`);
+  const { date, options } = toDisplayDate(value);
+  return format(date, pattern, options);
+}
+
+/**
+ * Date and time of an instant in Karachi, for timelines: "Fri, 11 Dec, 14:05".
+ * @param {string | number | Date} value
+ */
+export function formatDateTime(value) {
+  const { date, options } = toDisplayDate(value);
+  return format(date, 'EEE, d MMM, HH:mm', options);
+}
+
+/**
+ * Compact inclusive range: "11 to 13 Dec", "28 Dec to 2 Jan",
+ * "28 Dec 2026 to 2 Jan 2027" across years, "11 Dec" for one day.
+ * @param {string} from business date
+ * @param {string} to business date
+ */
+export function formatRange(from, to) {
+  const start = toDisplayDate(from).date;
+  const end = toDisplayDate(to).date;
+  if (from === to) return format(start, 'd MMM');
+  if (start.getFullYear() !== end.getFullYear()) {
+    return `${format(start, 'd MMM yyyy')} to ${format(end, 'd MMM yyyy')}`;
+  }
+  if (start.getMonth() === end.getMonth()) {
+    return `${format(start, 'd')} to ${format(end, 'd MMM')}`;
+  }
+  return `${format(start, 'd MMM')} to ${format(end, 'd MMM')}`;
+}
+
+/**
+ * "1 day", "3 days" (never nights).
+ * @param {number} days
+ */
+export function formatDays(days) {
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
+}
