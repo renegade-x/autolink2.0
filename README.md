@@ -129,7 +129,15 @@ Edit `.env` and set `JWT_SECRET` to a long random value:
 node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 ```
 
-### 4. Run
+### 4. Create the schema and demo data
+
+```powershell
+npm run db:reset
+```
+
+This drops everything in the `autolink` database, runs the migrations and loads a deterministic demo data set (6 dealerships, 40 cars, about 390 bookings in every status, reviews and notifications) with placeholder car photos in `uploads/`. It refuses to run when `NODE_ENV=production` or when the database is not on this machine.
+
+### 5. Run
 
 ```powershell
 npm run dev
@@ -138,21 +146,27 @@ npm run dev
 - Web app: <http://localhost:5173>
 - API: <http://localhost:4000> (the web app proxies `/api` and `/uploads` to it)
 
-Once the database phase lands, `npm run db:reset` will create the schema and load demo data.
+### Demo accounts (local development only)
+
+| Role     | Email                               | Password                              |
+| -------- | ----------------------------------- | ------------------------------------- |
+| Admin    | `admin@autolink.test`               | `SEED_ADMIN_PASSWORD` from `.env`     |
+| Dealer   | `imran@prestige-rentals.test`       | `Dealer123` (all six dealers)         |
+| Customer | `ayesha.malik@mail.test` and others | `Customer123` (see `db/seed/data.js`) |
 
 ## Scripts
 
-| Command                                         | What it does                                                                             |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run dev`                                   | Web app on :5173 and API on :4000, both reloading on change                              |
-| `npm run build`                                 | Production build of the web app                                                          |
-| `npm start`                                     | Production server on :4000                                                               |
-| `npm test`                                      | All test suites (shared, server, client)                                                 |
-| `npm run lint` / `npm run lint:fix`             | ESLint                                                                                   |
-| `npm run format` / `npm run format:check`       | Prettier                                                                                 |
-| `npm run db:migrate`, `db:migrate:down`         | Database migrations _(Phase 2)_                                                          |
-| `npm run db:seed`, `db:reset`                   | Demo data; reset drops, migrates and seeds, and refuses to run in production _(Phase 2)_ |
-| `npm run db:seed:load`, `loadtest`, `db:backup` | Load data, load tests and backups _(Phase 16)_                                           |
+| Command                                         | What it does                                                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                                   | Web app on :5173 and API on :4000, both reloading on change                  |
+| `npm run build`                                 | Production build of the web app                                              |
+| `npm start`                                     | Production server on :4000                                                   |
+| `npm test`                                      | All test suites (shared, server, client)                                     |
+| `npm run lint` / `npm run lint:fix`             | ESLint                                                                       |
+| `npm run format` / `npm run format:check`       | Prettier                                                                     |
+| `npm run db:migrate`, `db:migrate:down`         | Apply all migrations, or roll back the last one                              |
+| `npm run db:seed`, `db:reset`                   | Demo data; reset drops, migrates and seeds, and refuses to run in production |
+| `npm run db:seed:load`, `loadtest`, `db:backup` | Load data, load tests and backups _(Phase 16)_                               |
 
 Scripts marked with a phase are placeholders until that phase: they print a note and exit successfully.
 
@@ -163,7 +177,8 @@ npm test
 ```
 
 - **Shared rules:** every validation limit, the 6/7/27/28-day discount thresholds, rounding, every booking status transition for every role, and date handling around Karachi midnight. These tests run with the machine time zone set to New York to prove business dates never depend on where the code runs.
-- **Server (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
+- **Database:** the test run rebuilds `autolink_test` from the migrations, then checks that the constraints reject bad data: overlapping and same-day-handover bookings, overlapping blackouts, out-of-range review scores, duplicate emails in a different case, inconsistent prices, a second cover photo and more.
+- **Server API (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
 - **Client (coming):** component tests for the date picker, price breakdown, uploader, compare tray and forms.
 
 Interactive elements carry stable `id`, `name` and `data-testid` attributes, ready for a browser end-to-end suite later.
@@ -182,8 +197,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | --- | ------------------------------------------------------- | ------- |
 | 0   | Repository and tooling                                  | ✅ Done |
 | 1   | Shared package: rules, pricing, status machine, schemas | ✅ Done |
-| 2   | Database: migrations, constraints, seed, reset          | Next    |
-| 3   | Server core: config, errors, logging, health            |         |
+| 2   | Database: migrations, constraints, seed, reset          | ✅ Done |
+| 3   | Server core: config, errors, logging, health            | Next    |
 | 4   | Auth and users                                          |         |
 | 5   | Client foundation and design system                     |         |
 | 6   | Dealerships and vehicle management                      |         |

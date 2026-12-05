@@ -1,9 +1,25 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
 import { defineProject } from 'vitest/config';
+
+// Tests read TEST_DATABASE_URL from the repo's .env (CI can set it directly instead).
+const envFile = path.resolve(import.meta.dirname, '../../.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineProject({
   test: {
     name: 'server',
     environment: 'node',
     include: ['src/**/*.test.js', 'test/**/*.test.js'],
+    globalSetup: ['./test/setup/globalSetup.js'],
+    setupFiles: ['./test/setup/perFile.js'],
+    // Files share one test database and truncate it, so they must not overlap.
+    fileParallelism: false,
+    env: {
+      NODE_ENV: 'test',
+      // Code under test that reads DATABASE_URL must hit the test database.
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+    },
   },
 });
