@@ -1,0 +1,204 @@
+# AutoLink 2.0
+
+**A car rental marketplace for Pakistan.** Independent dealerships list their cars; customers find, compare and book them, with honest availability and no surprises in price.
+
+AutoLink 2.0 is a full rebuild on **PostgreSQL, Express, React and Node (PERN)**, written in JavaScript.
+
+> **Status:** in active development. Phases 0 (tooling) and 1 (shared rules) are complete; the database, API and UI are next. See [Roadmap](#roadmap).
+
+---
+
+## Why AutoLink
+
+Renting from a small dealer usually means phone calls, WhatsApp photos, prices that change on the phone and no way to know if the car is really free. Dealers, in turn, track fleets in notebooks and double-book by accident. AutoLink is built around four promises:
+
+1. **Honest availability.** A car shown as free on your dates really is. The database makes double bookings impossible, even under concurrent requests.
+2. **No surprises in price.** Trip total, deposit, included kilometres and extra-km fee are shown before you book, and the total is identical on the search card, car page, checkout and receipt.
+3. **Trust you can see.** Every car shows its dealership, address, rating breakdown and the dealer's track record.
+4. **One dashboard for dealers.** Listings, photos, availability, requests, bookings, earnings and reviews in one place.
+
+## Features
+
+**Customers**
+
+- Search by city and dates, **self-drive or with a driver**; filter by price, category, transmission, fuel, seats, features and instant book; sort and paginate. Every filter lives in the URL, so results can be shared.
+- Cards show the **trip total** for your dates, ratings, trip count, the dealership and "Great deal" / "Instant book" badges.
+- Car page with gallery, specs, features, rules of the car, availability calendar, reviews and a live price breakdown.
+- **Compare** up to three cars side by side, with differences highlighted.
+- Book instantly or send a request; simulated checkout (card or cash at pickup) with a printable receipt.
+- My Bookings with a status timeline, free cancellation until 24 hours before pickup, reviews with four aspect ratings, favourites and in-app notifications.
+
+**Dealers**
+
+- Dealership profile shown on every listing (logo, name, area and city).
+- Five-step listing form with up to 10 photos per car (JPG, PNG, WebP, AVIF; iPhone HEIC converted in the browser), drag-to-reorder and cover selection.
+- Requests to accept or decline, a full booking lifecycle with odometer readings and automatic extra-km charges, blackout dates, a fleet calendar, an earnings chart with CSV export, and review replies.
+
+**Admins**
+
+- Suspend or reactivate users and remove listings.
+
+**Out of scope:** real payments, email/SMS, maps, chat, multiple currencies, native apps and hourly rentals.
+
+## Business rules at a glance
+
+| Rule                    | Value                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Currency                | Whole Pakistani rupees (PKR), shown as `Rs 13,300`                                  |
+| Time zone for all dates | Asia/Karachi                                                                        |
+| Rental length           | 1 to 30 whole days, both dates inclusive; pickup today or later                     |
+| Handover                | No same-day handover: a car returned on the 10th is next bookable from the 11th     |
+| Length discounts        | Weekly rate from 7 days, monthly rate from 28 days (car subtotal only)              |
+| Trip total              | `price/day × days − discount + driver fee × days`; deposit shown separately         |
+| Extra km                | `max(0, km driven − km/day × days) × fee per km`, charged at return                 |
+| Free cancellation       | Until 24 hours before 00:00 (Karachi) on the pickup date                            |
+| Requests                | Expire if the dealer does not answer within 24 hours                                |
+| Booking states          | `pending → confirmed → active → completed`, plus `declined`, `cancelled`, `expired` |
+
+## Tech stack
+
+| Layer      | Choice                                                                            |
+| ---------- | --------------------------------------------------------------------------------- |
+| Runtime    | Node.js 24 LTS, ES modules, JavaScript with JSDoc (no TypeScript)                 |
+| API        | Express 5, `pg` with hand-written parameterised SQL (no ORM), `node-pg-migrate`   |
+| Database   | PostgreSQL 16+ (`btree_gist` exclusion constraints, `citext`)                     |
+| Validation | `zod` schemas shared by client and server                                         |
+| Auth       | `bcrypt`, JWT in an httpOnly cookie                                               |
+| Client     | React 19, Vite, React Router, TanStack Query v5, react-hook-form, Tailwind CSS v4 |
+| Dates      | `date-fns` + `@date-fns/tz`                                                       |
+| Uploads    | `multer`, `sharp` (WebP at 400/800/1600 px), `file-type`                          |
+| Logging    | `pino`                                                                            |
+| Tests      | Vitest, Supertest, React Testing Library                                          |
+| Tooling    | npm workspaces, ESLint 10, Prettier, concurrently                                 |
+
+## How it is built
+
+- **Modular monolith.** One Express process organised by feature module (auth, vehicles, bookings, reviews, notifications, dealer, admin, ...). Inside a module: routes → controller → service → repository. Modules talk to each other only through their `index.js` or domain events, and ESLint enforces it.
+- **One source of truth for rules.** `packages/shared` holds the constants, zod schemas, the `quote()` price calculator, the booking status machine and the date and money formatters. The browser and the API import the same code, so validation and prices cannot disagree.
+- **The database guards integrity.** Foreign keys, CHECK constraints and a PostgreSQL exclusion constraint on `daterange(start, end, '[]')` make overlapping bookings impossible. Booking and blackout creation lock the vehicle row, and bookings carry an idempotency key so a double click never books twice.
+- **Price snapshots.** Each booking stores every price input, so later price changes never alter past bookings.
+- **Runs locally first.** `npm run dev` with a local PostgreSQL is the primary workflow; Docker comes later as a secondary option.
+
+## Repository layout
+
+```
+autolink-pern/
+├── apps/
+│   ├── server/        Express API (src/app.js builds the app, src/index.js starts it)
+│   └── client/        React + Vite web app
+├── packages/
+│   └── shared/        @autolink/shared: constants, schemas, pricing, status machine, dates, formatters
+├── scripts/           Helper scripts (database reset, backups, load tests as they land)
+├── eslint.config.js   Lint rules, including module boundaries
+├── vitest.config.js   Runs every workspace's tests
+└── .env.example       All environment variables
+```
+
+## Getting started (Windows, PowerShell)
+
+### 1. Prerequisites
+
+- [Node.js 24 LTS](https://nodejs.org/) (includes npm 11)
+- [PostgreSQL 16 or newer](https://www.postgresql.org/download/windows/) (pgAdmin is optional)
+- Git
+
+### 2. Create the database role and databases
+
+In pgAdmin's Query Tool (connected as `postgres`), or with `psql -U postgres`:
+
+```sql
+CREATE ROLE autolink WITH LOGIN PASSWORD 'autolink';
+CREATE DATABASE autolink OWNER autolink;
+CREATE DATABASE autolink_test OWNER autolink;
+```
+
+Use a different password if you like; just match it in `.env`.
+
+### 3. Configure and install
+
+```powershell
+git clone https://github.com/renegade-x/autolink2.0.git
+cd autolink2.0
+Copy-Item .env.example .env
+npm install
+```
+
+Edit `.env` and set `JWT_SECRET` to a long random value:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
+
+### 4. Run
+
+```powershell
+npm run dev
+```
+
+- Web app: <http://localhost:5173>
+- API: <http://localhost:4000> (the web app proxies `/api` and `/uploads` to it)
+
+Once the database phase lands, `npm run db:reset` will create the schema and load demo data.
+
+## Scripts
+
+| Command                                         | What it does                                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                                   | Web app on :5173 and API on :4000, both reloading on change                              |
+| `npm run build`                                 | Production build of the web app                                                          |
+| `npm start`                                     | Production server on :4000                                                               |
+| `npm test`                                      | All test suites (shared, server, client)                                                 |
+| `npm run lint` / `npm run lint:fix`             | ESLint                                                                                   |
+| `npm run format` / `npm run format:check`       | Prettier                                                                                 |
+| `npm run db:migrate`, `db:migrate:down`         | Database migrations _(Phase 2)_                                                          |
+| `npm run db:seed`, `db:reset`                   | Demo data; reset drops, migrates and seeds, and refuses to run in production _(Phase 2)_ |
+| `npm run db:seed:load`, `loadtest`, `db:backup` | Load data, load tests and backups _(Phase 16)_                                           |
+
+Scripts marked with a phase are placeholders until that phase: they print a note and exit successfully.
+
+## Testing
+
+```powershell
+npm test
+```
+
+- **Shared rules:** every validation limit, the 6/7/27/28-day discount thresholds, rounding, every booking status transition for every role, and date handling around Karachi midnight. These tests run with the machine time zone set to New York to prove business dates never depend on where the code runs.
+- **Server (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
+- **Client (coming):** component tests for the date picker, price breakdown, uploader, compare tray and forms.
+
+Interactive elements carry stable `id`, `name` and `data-testid` attributes, ready for a browser end-to-end suite later.
+
+## Conventions
+
+- Conventional Commits (`feat(bookings): ...`, `fix(search): ...`, `chore: ...`).
+- Money is always an integer number of rupees, formatted only with `formatPKR()`.
+- "Today" and all business dates use Asia/Karachi through the shared date helpers.
+- SQL is parameterised; sort columns come from a whitelist.
+- Secrets live only in `.env`, which is never committed.
+
+## Roadmap
+
+| #   | Phase                                                   | Status  |
+| --- | ------------------------------------------------------- | ------- |
+| 0   | Repository and tooling                                  | ✅ Done |
+| 1   | Shared package: rules, pricing, status machine, schemas | ✅ Done |
+| 2   | Database: migrations, constraints, seed, reset          | Next    |
+| 3   | Server core: config, errors, logging, health            |         |
+| 4   | Auth and users                                          |         |
+| 5   | Client foundation and design system                     |         |
+| 6   | Dealerships and vehicle management                      |         |
+| 7   | Image upload                                            |         |
+| 8   | Search and car detail                                   |         |
+| 9   | Booking creation and checkout                           |         |
+| 10  | Booking lifecycle                                       |         |
+| 11  | Notifications                                           |         |
+| 12  | Favourites and compare                                  |         |
+| 13  | Reviews, ratings and trust                              |         |
+| 14  | Dealer dashboard                                        |         |
+| 15  | Admin panel                                             |         |
+| 16  | Quality pass: performance, accessibility, load tests    |         |
+| 17  | Docker                                                  |         |
+
+## Author
+
+Muhammad Hassan Khan
