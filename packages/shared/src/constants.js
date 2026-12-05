@@ -16,7 +16,8 @@ export const SIGNUP_ROLES = freeze([ROLES.CUSTOMER, ROLES.DEALER]);
 /** Who can act on a booking: the roles plus the system (expiry job, admin removal). */
 export const ACTORS = Object.freeze({ ...ROLES, SYSTEM: 'system' });
 
-export const USER_STATUSES = freeze(['active', 'suspended']);
+export const USER_STATUS = Object.freeze({ ACTIVE: 'active', SUSPENDED: 'suspended' });
+export const USER_STATUSES = freeze(Object.values(USER_STATUS));
 
 export const VEHICLE_CATEGORIES = freeze(['suv', 'sedan', 'hatchback', 'luxury', 'van', 'pickup']);
 export const TRANSMISSIONS = freeze(['automatic', 'manual']);
@@ -106,6 +107,8 @@ export const DEFAULT_SEARCH_SORT = 'recommended';
 export const PAGINATION = Object.freeze({ DEFAULT_PAGE_SIZE: 12, MAX_PAGE_SIZE: 48 });
 
 export const IMAGE_WIDTHS = freeze([400, 800, 1600]);
+/** Avatars are cropped to a square of this many pixels. */
+export const AVATAR_SIZE = 256;
 /** MIME types accepted after browser-side HEIC conversion (checked again by content on the server). */
 export const ACCEPTED_IMAGE_TYPES = freeze(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 /** Converted to JPEG in the browser before upload. */

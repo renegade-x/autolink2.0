@@ -6,12 +6,15 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 
 import { getEnv, REPO_ROOT } from './config/env.js';
+import { attachUser } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { httpLogger } from './middleware/httpLogger.js';
 import { notFound } from './middleware/notFound.js';
 import { requestId } from './middleware/requestId.js';
 import { securityHeaders } from './middleware/security.js';
+import { authRouter } from './modules/auth/index.js';
 import { healthRouter } from './modules/health/index.js';
+import { usersRouter } from './modules/users/index.js';
 
 export const CLIENT_DIST = path.join(REPO_ROOT, 'apps/client/dist');
 const JSON_LIMIT = '100kb';
@@ -21,6 +24,10 @@ const ONE_YEAR = '365d';
 function createApiRouter() {
   const api = express.Router();
   api.use(healthRouter);
+  // Health probes stay outside attachUser: they must answer without a session lookup.
+  api.use(attachUser);
+  api.use(authRouter);
+  api.use(usersRouter);
   api.use(notFound);
   return api;
 }

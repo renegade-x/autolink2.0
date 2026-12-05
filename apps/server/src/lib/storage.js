@@ -1,0 +1,65 @@
+/**
+ * File storage behind a small interface (ARCHITECTURE 6.7): local disk now,
+ * object storage later by swapping this file only.
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import { getEnv } from '../config/env.js';
+
+export const UPLOADS_URL_PREFIX = '/uploads/';
+
+/** Keys are relative POSIX paths of plain segments: no "..", no absolute paths. */
+const SAFE_KEY = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
+function assertSafeKey(key) {
+  if (!SAFE_KEY.test(key) || key.split('/').includes('..')) {
+    throw new Error(`Unsafe storage key "${key}"`);
+  }
+}
+
+/**
+ * @param {string} rootDir absolute directory served at /uploads
+ */
+export function createLocalStorage(rootDir) {
+  const fullPath = (key) => {
+    assertSafeKey(key);
+    return path.join(rootDir, ...key.split('/'));
+  };
+
+  return {
+    /** @param {string} key @param {Buffer} data */
+    async save(key, data) {
+      const target = fullPath(key);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, data);
+    },
+
+    /** Deletes a file; a missing file is fine (already gone). @param {string} key */
+    async remove(key) {
+      await rm(fullPath(key), { force: true });
+    },
+
+    /** Public URL for a key. @param {string} key */
+    url(key) {
+      assertSafeKey(key);
+      return `${UPLOADS_URL_PREFIX}${key}`;
+    },
+
+    /** The key behind a URL from url(), or null for anything else. @param {string | null} url */
+    keyFromUrl(url) {
+      if (!url?.startsWith(UPLOADS_URL_PREFIX)) return null;
+      const key = url.slice(UPLOADS_URL_PREFIX.length);
+      return SAFE_KEY.test(key) ? key : null;
+    },
+  };
+}
+
+/** @type {ReturnType<typeof createLocalStorage> | undefined} */
+let storage;
+
+/** The app's storage, rooted at UPLOAD_DIR. */
+export function getStorage() {
+  storage ??= createLocalStorage(getEnv().UPLOAD_DIR);
+  return storage;
+}
