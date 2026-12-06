@@ -23,3 +23,15 @@ export function applyServerErrors(error, setError, fieldNames) {
   }
   return unmatched.length > 0 ? unmatched.join(' ') : null;
 }
+
+/**
+ * One message for an error whose 422 details have no form fields to land on, such as
+ * publish blockers: the summary followed by each problem.
+ * @param {unknown} error
+ */
+export function messageWithDetails(error) {
+  if (isApiError(error) && error.status === 422 && error.details?.length) {
+    return `${error.message} ${error.details.map((detail) => detail.message).join(' ')}`;
+  }
+  return errorMessage(error);
+}

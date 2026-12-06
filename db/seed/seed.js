@@ -11,7 +11,7 @@ import { assertSafeToReset, truncateAllTables } from '../../apps/server/src/db/m
 import { runScript, say } from '../../scripts/lib/cli.js';
 import { buildBookings } from './bookings.js';
 import { DEMO_PASSWORDS } from './data.js';
-import { buildFeatures, buildFleet, buildPeople } from './fleet.js';
+import { buildDefaultRules, buildFeatures, buildFleet, buildPeople } from './fleet.js';
 import { writePlaceholderImages } from './images.js';
 import { insertRows } from './insert.js';
 import { buildNotifications } from './notifications.js';
@@ -69,14 +69,24 @@ function buildDataSet({ now, admin, hashes }) {
       created_at: now,
     })),
   );
-  return { people, features, fleet, trips, notifications, favourites };
+  const defaultRules = buildDefaultRules(rng, people.dealers);
+  return { people, features, fleet, trips, notifications, favourites, defaultRules };
 }
 
 /** Insert order follows foreign keys. */
-function tablesInOrder({ people, features, fleet, trips, notifications, favourites }) {
+function tablesInOrder({
+  people,
+  features,
+  fleet,
+  trips,
+  notifications,
+  favourites,
+  defaultRules,
+}) {
   return [
     ['users', people.users],
     ['dealerships', people.dealers.map((d) => d.dealership)],
+    ['dealership_default_rules', defaultRules],
     ['features', features],
     ['vehicles', fleet.vehicleRows],
     ['vehicle_features', fleet.vehicleFeatures],

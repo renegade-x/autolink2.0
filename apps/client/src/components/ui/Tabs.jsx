@@ -39,7 +39,7 @@ export function Tabs({ label, tabs, value, onChange, children, testIdPrefix = 't
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex gap-6 overflow-x-auto border-b border-hairline"
+        className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-hairline"
       >
         {tabs.map((tab) => {
           const selected = tab.id === value;

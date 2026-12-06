@@ -40,6 +40,8 @@
   --z-dropdown: 20;
   --z-overlay: 40;
   --z-toast: 50;
+  /* Tall tables scroll inside their frame so the sticky header stays in view. */
+  --table-max-height: 70dvh;
 }
 
 [data-theme='light'] {

@@ -78,6 +78,18 @@ export function refineDriverFee(value, ctx) {
 /** Step 2: Pricing and terms. */
 export const vehiclePricingSchema = z.object(pricingShape).superRefine(refineDriverFee);
 
+/** Terms a dealership can preset for its new cars (everything on step 2 but the price). */
+export const VEHICLE_TERM_KEYS = Object.freeze([
+  'driverOption',
+  'driverFeePerDay',
+  'weeklyDiscountPct',
+  'monthlyDiscountPct',
+  'depositAmount',
+  'kmPerDay',
+  'extraKmFee',
+  'instantBook',
+]);
+
 const ruleSchema = z
   .object({
     ruleKey: z.enum(RULE_KEY_VALUES, 'Choose a rule.'),
@@ -122,6 +134,21 @@ export const vehicleRulesSchema = z.object({
         seen.add(rule.ruleKey);
       });
     }),
+});
+
+/**
+ * PUT /dealer/dealership/defaults: terms and rules copied into each new car.
+ * Every term is optional (null clears it); the driver-fee rule still applies.
+ */
+export const dealershipDefaultsSchema = z.object({
+  terms: z
+    .object(
+      Object.fromEntries(
+        VEHICLE_TERM_KEYS.map((key) => [key, pricingShape[key].nullable().optional()]),
+      ),
+    )
+    .superRefine(refineDriverFee),
+  rules: vehicleRulesSchema.shape.rules,
 });
 
 /** Step 3: Features and rules. */
@@ -170,3 +197,4 @@ export const imageOrderSchema = z.object({
 /** @typedef {z.infer<typeof vehiclePricingSchema>} VehiclePricingInput */
 /** @typedef {z.infer<typeof vehiclePublishSchema>} VehiclePublishInput */
 /** @typedef {z.infer<typeof vehicleUpdateSchema>} VehicleUpdateInput */
+/** @typedef {z.infer<typeof dealershipDefaultsSchema>} DealershipDefaultsInput */

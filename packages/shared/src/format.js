@@ -87,3 +87,16 @@ export function formatRange(from, to) {
 export function formatDays(days) {
   return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
+
+/**
+ * "2022 Toyota Corolla Altis": year, make, model and variant, skipping what is missing.
+ * @param {{ year?: number | null, make?: string | null, model?: string | null,
+ *   variant?: string | null }} vehicle
+ * @param {string} [fallback] when nothing is filled in yet (a new draft)
+ */
+export function vehicleTitle(vehicle, fallback = 'Untitled car') {
+  const parts = [vehicle.year, vehicle.make, vehicle.model, vehicle.variant].filter(
+    (part) => part !== null && part !== undefined && part !== '',
+  );
+  return parts.length > 0 ? parts.join(' ') : fallback;
+}

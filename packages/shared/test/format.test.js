@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDateTime, formatDays, formatPKR, formatRange } from '../src/format.js';
+import {
+  formatDate,
+  formatDateTime,
+  formatDays,
+  formatPKR,
+  formatRange,
+  vehicleTitle,
+} from '../src/format.js';
 
 describe('formatPKR', () => {
   it.each([
@@ -55,5 +62,21 @@ describe('formatDays', () => {
   it('uses days, never nights', () => {
     expect(formatDays(1)).toBe('1 day');
     expect(formatDays(3)).toBe('3 days');
+  });
+});
+
+describe('vehicleTitle', () => {
+  it('joins what is filled in', () => {
+    expect(vehicleTitle({ year: 2022, make: 'Toyota', model: 'Corolla', variant: 'Altis' })).toBe(
+      '2022 Toyota Corolla Altis',
+    );
+    expect(vehicleTitle({ year: null, make: 'Suzuki', model: 'Alto', variant: null })).toBe(
+      'Suzuki Alto',
+    );
+  });
+
+  it('falls back for an empty draft', () => {
+    expect(vehicleTitle({})).toBe('Untitled car');
+    expect(vehicleTitle({ make: '' }, 'New car')).toBe('New car');
   });
 });

@@ -4,7 +4,7 @@
 
 AutoLink 2.0 is a full rebuild on **PostgreSQL, Express, React and Node (PERN)**, written in JavaScript.
 
-> **Status:** in active development. Phases 0-5 are complete: tooling, shared rules, database, server core, auth, and the client foundation (design system, layouts, login and sign-up). Dealership and vehicle management is next. See [Roadmap](#roadmap).
+> **Status:** in active development. Phases 0-6 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form). Image upload is next. See [Roadmap](#roadmap).
 
 ---
 
@@ -184,8 +184,9 @@ npm test
 - **Database:** the test run rebuilds `autolink_test` from the migrations, then checks that the constraints reject bad data: overlapping and same-day-handover bookings, overlapping blackouts, out-of-range review scores, duplicate emails in a different case, inconsistent prices, a second cover photo and more.
 - **Server core:** environment validation, transactions and domain events against the test database, error responses (`{ error, code, details }`, 404 for unknown routes and malformed ids, 422 field details, 500s that never leak internals), security headers, and the module-boundary lint rule.
 - **Auth and users:** every sign-up rule, duplicate emails, generic login errors, cookie flags and remember-me lifetime, forged tokens, role checks (403), suspended users, sessions ending after a password change, avatar content checks and rate limits (429).
+- **Dealerships and vehicles:** a dealer cannot read or change another dealer's car (403 on every route), publishing is blocked with one clear reason per problem (incomplete profile, no photos, missing fields), price limits at each edge, the driver fee rule, status changes (archive refused while bookings are open), duplicates and fleet paging.
 - **Server API (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
-- **Client:** components (button loading state, input error wiring, tab keyboard navigation, modal focus trap, pagination), the login redirect rules, route guards, the login form (shared validation, server errors on fields, network failure), logout from protected pages, and the 404 page. Date picker, price breakdown, uploader and compare tray tests arrive with those features.
+- **Client:** components (button loading state, input error wiring, tab keyboard navigation, modal focus trap, pagination), the login redirect rules, route guards, the login form (shared validation, server errors on fields, network failure), logout from protected pages, the 404 page, the onboarding guard, server errors on dealership fields, the car form's driver-fee rule and changed-fields-only saves, fleet status actions and table sorting. Date picker, price breakdown, uploader and compare tray tests arrive with those features.
 
 Interactive elements carry stable `id`, `name` and `data-testid` attributes, ready for a browser end-to-end suite later.
 
@@ -207,8 +208,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | 3   | Server core: config, errors, logging, health            | ✅ Done |
 | 4   | Auth and users                                          | ✅ Done |
 | 5   | Client foundation and design system                     | ✅ Done |
-| 6   | Dealerships and vehicle management                      | Next    |
-| 7   | Image upload                                            |         |
+| 6   | Dealerships and vehicle management                      | ✅ Done |
+| 7   | Image upload                                            | Next    |
 | 8   | Search and car detail                                   |         |
 | 9   | Booking creation and checkout                           |         |
 | 10  | Booking lifecycle                                       |         |

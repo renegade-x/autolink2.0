@@ -65,6 +65,7 @@ export function buildPeople({ rng, now, admin, hashes }) {
       phone: d.phone,
       opening_hours: d.openingHours,
       about: d.about,
+      ...defaultTermsFor(i),
       created_at: owner.created_at,
       updated_at: owner.created_at,
     };
@@ -87,6 +88,57 @@ export function buildPeople({ rng, now, admin, hashes }) {
     dealers,
     customers,
   };
+}
+
+/**
+ * Default terms for new cars (migration 0017). The last two dealerships keep none,
+ * so the demo also shows a dealership that has not set defaults.
+ * @param {number} index dealership position
+ */
+function defaultTermsFor(index) {
+  const none = {
+    default_driver_option: null,
+    default_driver_fee_per_day: null,
+    default_weekly_discount_pct: null,
+    default_monthly_discount_pct: null,
+    default_deposit_amount: null,
+    default_km_per_day: null,
+    default_extra_km_fee: null,
+    default_instant_book: null,
+  };
+  if (index >= 4) return none;
+  return {
+    default_driver_option: index % 2 === 0 ? 'both' : 'self',
+    default_driver_fee_per_day: index % 2 === 0 ? 3000 : null,
+    default_weekly_discount_pct: [5, 10, 10, 15][index],
+    default_monthly_discount_pct: [15, 20, 25, 25][index],
+    default_deposit_amount: [30000, 40000, 50000, 25000][index],
+    default_km_per_day: [200, 250, 200, 300][index],
+    default_extra_km_fee: [20, 25, 30, 20][index],
+    default_instant_book: index === 1,
+  };
+}
+
+/**
+ * Default rules for the dealerships that have default terms. Built after everything
+ * else so the extra random ids do not shift the rest of the seed.
+ * @param {ReturnType<import('./random.js').createRandom>} rng
+ * @param {{ dealership: Record<string, any> }[]} dealers
+ */
+export function buildDefaultRules(rng, dealers) {
+  return dealers
+    .filter((d) => d.dealership.default_driver_option !== null)
+    .flatMap(({ dealership }) =>
+      [
+        { rule_key: 'no_smoking', custom_text: null, fine_amount: 5000 },
+        { rule_key: 'same_fuel', custom_text: null, fine_amount: null },
+      ].map((rule) => ({
+        id: rng.uuid(),
+        dealership_id: dealership.id,
+        ...rule,
+        created_at: dealership.created_at,
+      })),
+    );
 }
 
 /** @param {ReturnType<import('./random.js').createRandom>} rng */

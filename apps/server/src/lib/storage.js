@@ -6,6 +6,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { getEnv } from '../config/env.js';
+import { logger } from './logger.js';
 
 export const UPLOADS_URL_PREFIX = '/uploads/';
 
@@ -62,4 +63,39 @@ let storage;
 export function getStorage() {
   storage ??= createLocalStorage(getEnv().UPLOAD_DIR);
   return storage;
+}
+
+/**
+ * Stores a processed file, records its URL with `record`, then deletes the file it
+ * replaced. If recording fails or finds nothing to update, the new file is removed.
+ * A leftover old file wastes disk but breaks nothing, so failing to delete it is
+ * only logged.
+ * @template T
+ * @param {{ key: string, data: Buffer,
+ *   record: (url: string) => Promise<{ value: T, previousUrl: string | null } | null> }} input
+ * @returns {Promise<T | null>} null when there was nothing to update
+ */
+export async function replaceStoredFile({ key, data, record }) {
+  const store = getStorage();
+  await store.save(key, data);
+  let outcome;
+  try {
+    outcome = await record(store.url(key));
+  } catch (error) {
+    await store.remove(key);
+    throw error;
+  }
+  if (!outcome) {
+    await store.remove(key);
+    return null;
+  }
+  const oldKey = store.keyFromUrl(outcome.previousUrl);
+  if (oldKey) {
+    try {
+      await store.remove(oldKey);
+    } catch (error) {
+      logger.warn({ err: error, key: oldKey }, 'Could not delete replaced file');
+    }
+  }
+  return outcome.value;
 }

@@ -11,6 +11,7 @@ import { DealerShell } from './components/layout/DealerShell.jsx';
 import { PageSkeleton } from './components/layout/PageSkeleton.jsx';
 import { GuestOnly, RequireRole } from './features/auth/guards.jsx';
 import { ADMIN_AREAS, DEALER_AREAS } from './features/dashboard/areas.js';
+import { RequireCompleteDealership } from './features/dealership/RequireCompleteDealership.jsx';
 import { ErrorPage } from './pages/ErrorPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
@@ -83,8 +84,53 @@ export const routes = [
         element: <RequireRole roles={[ROLES.DEALER]} frame={AppShell} />,
         children: [
           {
-            element: <DealerShell />,
-            children: areaRoutes(DEALER_AREAS, 'Dealer dashboard', 'dealer-area'),
+            path: 'onboarding',
+            element: <AppShell />,
+            children: [
+              {
+                index: true,
+                lazy: page(
+                  () => import('./features/dealership/OnboardingPage.jsx'),
+                  'OnboardingPage',
+                ),
+              },
+            ],
+          },
+          {
+            element: <RequireCompleteDealership />,
+            children: [
+              {
+                element: <DealerShell />,
+                children: [
+                  ...areaRoutes(DEALER_AREAS, 'Dealer dashboard', 'dealer-area'),
+                  {
+                    path: 'fleet',
+                    lazy: page(() => import('./features/fleet/FleetPage.jsx'), 'FleetPage'),
+                  },
+                  {
+                    path: 'fleet/new',
+                    lazy: page(
+                      () => import('./features/fleet/VehicleFormPage.jsx'),
+                      'NewVehiclePage',
+                    ),
+                  },
+                  {
+                    path: 'fleet/:id/edit',
+                    lazy: page(
+                      () => import('./features/fleet/VehicleFormPage.jsx'),
+                      'EditVehiclePage',
+                    ),
+                  },
+                  {
+                    path: 'profile',
+                    lazy: page(
+                      () => import('./features/dealership/DealershipProfilePage.jsx'),
+                      'DealershipProfilePage',
+                    ),
+                  },
+                ],
+              },
+            ],
           },
         ],
       },

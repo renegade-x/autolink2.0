@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
-import { Button, Input, SegmentedControl, useToast } from '../../components/ui/index.js';
+import { Button, FormAlert, Input, SegmentedControl, useToast } from '../../components/ui/index.js';
 import { applyServerErrors } from '../../lib/formErrors.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
-import { AuthPanel, FormAlert } from './AuthPanel.jsx';
+import { AuthPanel } from './AuthPanel.jsx';
 import { pathAfterLogin } from './redirects.js';
 import { useSignup } from './useAuth.js';
 

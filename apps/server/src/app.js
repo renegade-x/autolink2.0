@@ -13,8 +13,10 @@ import { notFound } from './middleware/notFound.js';
 import { requestId } from './middleware/requestId.js';
 import { securityHeaders } from './middleware/security.js';
 import { authRouter } from './modules/auth/index.js';
+import { dealershipsRouter } from './modules/dealerships/index.js';
 import { healthRouter } from './modules/health/index.js';
 import { usersRouter } from './modules/users/index.js';
+import { vehiclesRouter } from './modules/vehicles/index.js';
 
 export const CLIENT_DIST = path.join(REPO_ROOT, 'apps/client/dist');
 const JSON_LIMIT = '100kb';
@@ -28,6 +30,8 @@ function createApiRouter() {
   api.use(attachUser);
   api.use(authRouter);
   api.use(usersRouter);
+  api.use(dealershipsRouter);
+  api.use(vehiclesRouter);
   api.use(notFound);
   return api;
 }

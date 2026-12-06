@@ -109,6 +109,8 @@ export const PAGINATION = Object.freeze({ DEFAULT_PAGE_SIZE: 12, MAX_PAGE_SIZE: 
 export const IMAGE_WIDTHS = freeze([400, 800, 1600]);
 /** Avatars are cropped to a square of this many pixels. */
 export const AVATAR_SIZE = 256;
+/** Dealership logos: fitted inside a square of this size, transparent padding. */
+export const LOGO_SIZE = 256;
 /** MIME types accepted after browser-side HEIC conversion (checked again by content on the server). */
 export const ACCEPTED_IMAGE_TYPES = freeze(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 /** Converted to JPEG in the browser before upload. */

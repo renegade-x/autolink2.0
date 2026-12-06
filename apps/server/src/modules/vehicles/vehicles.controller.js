@@ -1,0 +1,55 @@
+import * as service from './vehicles.service.js';
+
+/** GET /api/features @type {import('express').RequestHandler} */
+export async function listFeatures(_req, res) {
+  res.json({ items: await service.listFeatures() });
+}
+
+/** GET /api/dealer/vehicles @type {import('express').RequestHandler} */
+export async function listMine(req, res) {
+  res.json(await service.listMyFleet(req.user.id, req.query));
+}
+
+/** POST /api/dealer/vehicles @type {import('express').RequestHandler} */
+export async function createDraft(req, res) {
+  res.status(201).json({ vehicle: await service.createDraft(req.user.id, req.body) });
+}
+
+/** GET /api/dealer/vehicles/:id @type {import('express').RequestHandler} */
+export async function getMine(req, res) {
+  res.json({ vehicle: await service.getDealerVehicle(req.user.id, req.params.id) });
+}
+
+/** PATCH /api/dealer/vehicles/:id @type {import('express').RequestHandler} */
+export async function update(req, res) {
+  res.json({ vehicle: await service.updateDealerVehicle(req.user.id, req.params.id, req.body) });
+}
+
+/** PUT /api/dealer/vehicles/:id/features @type {import('express').RequestHandler} */
+export async function setFeatures(req, res) {
+  res.json({
+    vehicle: await service.setVehicleFeatures(req.user.id, req.params.id, req.body.featureIds),
+  });
+}
+
+/** PUT /api/dealer/vehicles/:id/rules @type {import('express').RequestHandler} */
+export async function setRules(req, res) {
+  res.json({ vehicle: await service.setVehicleRules(req.user.id, req.params.id, req.body.rules) });
+}
+
+/** POST /api/dealer/vehicles/:id/publish @type {import('express').RequestHandler} */
+export async function publish(req, res) {
+  res.json({ vehicle: await service.publishVehicle(req.user.id, req.params.id) });
+}
+
+/** PATCH /api/dealer/vehicles/:id/status @type {import('express').RequestHandler} */
+export async function changeStatus(req, res) {
+  res.json({
+    vehicle: await service.changeVehicleStatus(req.user.id, req.params.id, req.body.status),
+  });
+}
+
+/** POST /api/dealer/vehicles/:id/duplicate @type {import('express').RequestHandler} */
+export async function duplicate(req, res) {
+  res.status(201).json({ vehicle: await service.duplicateVehicle(req.user.id, req.params.id) });
+}

@@ -114,3 +114,24 @@ export async function insertBooking(db, vehicle, overrides) {
     customer_id: customerId,
   });
 }
+
+/**
+ * A photo row (no file on disk; enough for publish checks and fleet covers).
+ * @param {import('pg').ClientBase} db
+ * @param {string} vehicleId
+ * @param {Record<string, unknown>} [overrides]
+ */
+export function insertVehicleImage(db, vehicleId, overrides = {}) {
+  const n = next();
+  return insertOne(db, 'vehicle_images', {
+    vehicle_id: vehicleId,
+    position: 0,
+    is_cover: true,
+    key_400: `vehicles/${vehicleId}/img${n}-400.webp`,
+    key_800: `vehicles/${vehicleId}/img${n}-800.webp`,
+    key_1600: `vehicles/${vehicleId}/img${n}-1600.webp`,
+    width: 1600,
+    height: 1200,
+    ...overrides,
+  });
+}

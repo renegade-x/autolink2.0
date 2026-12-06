@@ -7,9 +7,8 @@ import { USER_STATUS } from '@autolink/shared';
 
 import { notFound, unprocessable } from '../../lib/AppError.js';
 import { detectImageType, toAvatarWebp } from '../../lib/images.js';
-import { logger } from '../../lib/logger.js';
 import { hashPassword, verifyPassword } from '../../lib/passwords.js';
-import { getStorage } from '../../lib/storage.js';
+import { replaceStoredFile } from '../../lib/storage.js';
 import * as repo from './users.repository.js';
 
 /** @typedef {import('./users.repository.js').User} User */
@@ -99,28 +98,14 @@ export async function changeAvatar(userId, file) {
   if (!(await detectImageType(file.buffer))) {
     throw fieldError('avatar', 'Use a JPG, PNG, WebP or AVIF image.');
   }
-  const storage = getStorage();
-  const key = `avatars/${userId}/${randomUUID()}.webp`;
-  await storage.save(key, await toAvatarWebp(file.buffer));
-
-  const updated = await repo.updateAvatar(userId, storage.url(key)).catch(async (error) => {
-    await storage.remove(key);
-    throw error;
+  const user = await replaceStoredFile({
+    key: `avatars/${userId}/${randomUUID()}.webp`,
+    data: await toAvatarWebp(file.buffer),
+    record: async (url) => {
+      const updated = await repo.updateAvatar(userId, url);
+      return updated && { value: updated.user, previousUrl: updated.previousAvatarUrl };
+    },
   });
-  if (!updated) {
-    await storage.remove(key);
-    throw notFound('User not found.');
-  }
-  await removeQuietly(storage, storage.keyFromUrl(updated.previousAvatarUrl));
-  return updated.user;
-}
-
-/** A leftover old avatar wastes disk but breaks nothing: log instead of failing the request. */
-async function removeQuietly(storage, key) {
-  if (!key) return;
-  try {
-    await storage.remove(key);
-  } catch (error) {
-    logger.warn({ err: error, key }, 'Could not delete old avatar');
-  }
+  if (!user) throw notFound('User not found.');
+  return user;
 }

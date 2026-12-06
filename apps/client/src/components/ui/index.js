@@ -1,9 +1,12 @@
 // Design system components (DESIGN_SYSTEM 7). Import from 'components/ui'.
 export { Button } from './Button.jsx';
 export { Checkbox } from './Checkbox.jsx';
+export { DataTable } from './DataTable.jsx';
 export { DealerLine, monogram } from './DealerLine.jsx';
 export { EmptyState } from './EmptyState.jsx';
+export { ErrorState } from './ErrorState.jsx';
 export { FilterChip } from './FilterChip.jsx';
+export { FormAlert } from './FormAlert.jsx';
 export { IconButton } from './IconButton.jsx';
 export { Input } from './Input.jsx';
 export { Logo } from './Logo.jsx';

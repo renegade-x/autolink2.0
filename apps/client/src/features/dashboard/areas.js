@@ -1,5 +1,6 @@
 /**
- * Empty-state copy for dashboard areas until their phases fill them in.
+ * Empty-state copy for dashboard areas until their phases fill them in
+ * (fleet and profile have their own pages).
  * Keyed by route path segment ('' = overview).
  */
 export const DEALER_AREAS = Object.freeze({
@@ -18,11 +19,6 @@ export const DEALER_AREAS = Object.freeze({
     emptyTitle: 'No bookings yet',
     emptyText: 'Confirmed, active and past bookings for your cars appear here.',
   },
-  fleet: {
-    title: 'Fleet',
-    emptyTitle: 'No cars listed yet',
-    emptyText: 'Add your cars here, with photos, prices and rules.',
-  },
   calendar: {
     title: 'Calendar',
     emptyTitle: 'Nothing scheduled',
@@ -37,11 +33,6 @@ export const DEALER_AREAS = Object.freeze({
     title: 'Reviews',
     emptyTitle: 'No reviews yet',
     emptyText: 'Customer reviews of your cars appear here, ready for your reply.',
-  },
-  profile: {
-    title: 'Dealership profile',
-    emptyTitle: 'Set up your dealership',
-    emptyText: 'Your business name, address, phone and hours will be edited here.',
   },
   notifications: {
     title: 'Notifications',

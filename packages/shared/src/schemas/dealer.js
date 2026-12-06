@@ -3,8 +3,14 @@
  */
 import { z } from 'zod';
 
-import { LIMITS } from '../constants.js';
-import { dateRangeRefinement, isoDateSchema, optionalText } from './common.js';
+import { LIMITS, VEHICLE_STATUS_VALUES } from '../constants.js';
+import {
+  dateRangeRefinement,
+  isoDateSchema,
+  optionalQuery,
+  optionalText,
+  paginationQuerySchema,
+} from './common.js';
 import { dateRangeQuerySchema } from './search.js';
 
 /** POST /dealer/vehicles/:id/blocks: 1-90 days, from today (Asia/Karachi). */
@@ -22,6 +28,11 @@ export const blackoutSchema = z
       notBeforeToday: true,
     }),
   );
+
+/** GET /dealer/vehicles: own fleet, optionally one status. */
+export const fleetQuerySchema = paginationQuerySchema.extend({
+  status: optionalQuery(z.enum(VEHICLE_STATUS_VALUES, 'Unknown status.')),
+});
 
 /** GET /dealer/calendar */
 export const calendarQuerySchema = dateRangeQuerySchema(LIMITS.CALENDAR_RANGE_MAX_DAYS);

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Outlet } from 'react-router';
 
-import { useMe } from '../../features/auth/useAuth.js';
+import { useMyDealership } from '../../features/dealership/useDealership.js';
 import { Header } from './Header.jsx';
 import { BottomNav, SideNav } from './ShellNav.jsx';
 
@@ -41,12 +41,13 @@ export const DEALER_NAV = Object.freeze([
 
 /** Dealer dashboard: header, sidebar (desktop) or bottom tabs (mobile), page. */
 export function DealerShell() {
-  const { user } = useMe();
+  const { data: dealership } = useMyDealership();
   const dealershipBlock = (
     <div className="flex flex-col gap-1 border-b border-hairline px-3 pb-4">
       <span className="eyebrow">Dealership</span>
-      {/* The business name replaces this once the dealership profile exists (Phase 6). */}
-      <span className="truncate text-sm font-semibold">{user?.fullName}</span>
+      <span className="truncate text-sm font-semibold" data-testid="dealer-shell-name">
+        {dealership?.businessName}
+      </span>
     </div>
   );
   return (

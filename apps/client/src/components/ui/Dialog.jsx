@@ -50,7 +50,7 @@ function useDialogFocus(open, panelRef) {
  * Shared modal behaviour for Modal and Sheet: portal, scrim, focus trap,
  * Escape and scrim click close, focus returns to the opener (DESIGN_SYSTEM 7).
  * @param {{ open: boolean, onClose: () => void, title: string, description?: string,
- *   children: import('react').ReactNode, footer?: import('react').ReactNode,
+ *   children?: import('react').ReactNode, footer?: import('react').ReactNode,
  *   placement: 'center' | 'bottom', testId?: string }} props
  */
 export function Dialog({ open, onClose, title, description, children, footer, placement, testId }) {
@@ -116,7 +116,7 @@ export function Dialog({ open, onClose, title, description, children, footer, pl
             <X aria-hidden="true" />
           </IconButton>
         </header>
-        <div className="overflow-y-auto p-5">{children}</div>
+        {children && <div className="overflow-y-auto p-5">{children}</div>}
         {footer && (
           <footer className="flex flex-wrap justify-end gap-3 border-t border-hairline p-5">
             {footer}
