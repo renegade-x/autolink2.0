@@ -1,7 +1,9 @@
-import { Bell } from 'lucide-react';
-
 import { useMe } from '../../features/auth/useAuth.js';
-import { Button, IconButton, Logo, Skeleton } from '../ui/index.js';
+import {
+  NOTIFICATIONS_PAGE,
+  NotificationBell,
+} from '../../features/notifications/NotificationBell.jsx';
+import { Button, Logo, Skeleton } from '../ui/index.js';
 import { AccountMenu } from './AccountMenu.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
@@ -20,10 +22,8 @@ export function Header() {
             <Skeleton className="h-8 w-32" />
           ) : user ? (
             <>
-              {/* Notifications arrive in Phase 11; the bell holds the layout until then. */}
-              <IconButton label="Notifications" disabled data-testid="header-notifications">
-                <Bell aria-hidden="true" />
-              </IconButton>
+              {/* Admins have no inbox: their actions notify others. */}
+              {NOTIFICATIONS_PAGE[user.role] && <NotificationBell role={user.role} />}
               <AccountMenu user={user} />
             </>
           ) : (

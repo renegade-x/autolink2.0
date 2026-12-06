@@ -16,6 +16,7 @@ import { authRouter } from './modules/auth/index.js';
 import { bookingsRouter } from './modules/bookings/index.js';
 import { dealershipsRouter } from './modules/dealerships/index.js';
 import { healthRouter } from './modules/health/index.js';
+import { notificationsRouter, registerNotifications } from './modules/notifications/index.js';
 import { usersRouter } from './modules/users/index.js';
 import { vehiclesRouter } from './modules/vehicles/index.js';
 
@@ -34,6 +35,7 @@ function createApiRouter() {
   api.use(dealershipsRouter);
   api.use(vehiclesRouter);
   api.use(bookingsRouter);
+  api.use(notificationsRouter);
   api.use(notFound);
   return api;
 }
@@ -68,6 +70,8 @@ function serveClient(app, distDir) {
  * @returns {import('express').Express}
  */
 export function createApp({ env = getEnv(), clientDist = CLIENT_DIST } = {}) {
+  // Domain-event listeners live on the process-wide bus; registering is idempotent.
+  registerNotifications();
   const app = express();
   app.disable('x-powered-by');
   // Respect X-Forwarded-* from one proxy hop (Docker / hosting), for rate limits by IP.

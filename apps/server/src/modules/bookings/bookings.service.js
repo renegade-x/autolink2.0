@@ -119,7 +119,15 @@ function createInTransaction(customerId, idempotencyKey, request) {
         : DOMAIN_EVENTS.BOOKING_REQUESTED;
     await events.emit(
       eventName,
-      { bookingId: id, customerId, dealershipId: vehicle.dealershipId, vehicleId: vehicle.id },
+      {
+        bookingId: id,
+        from: null,
+        to: status,
+        actor: ACTORS.CUSTOMER,
+        customerId,
+        dealershipId: vehicle.dealershipId,
+        vehicleId: vehicle.id,
+      },
       client,
     );
     return { id, created: true };

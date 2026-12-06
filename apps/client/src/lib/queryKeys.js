@@ -21,5 +21,9 @@ export const queryKeys = Object.freeze({
   receipt: (id) => ['bookings', id, 'receipt'],
   /** The dealer's requests and bookings pages. */
   dealerRequests: ['dealer', 'requests'],
+  /** The signed-in user's notifications: every key starts with 'notifications'. */
+  notifications: ['notifications'],
+  notificationList: (page, pageSize) => ['notifications', 'list', page, pageSize],
+  unreadCount: ['notifications', 'unread'],
   dealerBookings: (params) => (params ? ['dealer', 'bookings', params] : ['dealer', 'bookings']),
 });

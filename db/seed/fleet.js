@@ -2,6 +2,8 @@
  * Builds users, dealerships, the feature catalogue and the 40-car fleet as rows
  * ready to insert (snake_case), plus camelCase vehicle objects for booking generation.
  */
+import { vehicleTitle } from '@autolink/shared';
+
 import { BASE_FEATURES, CUSTOMERS, DEALERSHIPS, FEATURES, MODELS } from './data.js';
 import { PHOTO_SIZE, imageKey } from './images.js';
 
@@ -243,7 +245,8 @@ export function buildFleet({ rng, dealers, features }) {
         dealershipId: dealership.id,
         dealershipName: dealership.business_name,
         dealerUserId: owner.id,
-        label: `${spec.make} ${spec.model}`,
+        // Same title the app shows, so seeded and live notifications read alike.
+        label: vehicleTitle(spec),
         category: spec.category,
         ...terms,
       });

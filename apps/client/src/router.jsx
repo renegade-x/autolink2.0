@@ -70,7 +70,7 @@ export const routes = [
             lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
           },
           {
-            // Checkout, bookings and receipts: customers only; guests sign in and come back.
+            // Checkout, bookings, receipts and notifications: customers only; guests sign in and come back.
             element: <RequireRole roles={[ROLES.CUSTOMER]} />,
             children: [
               {
@@ -94,6 +94,13 @@ export const routes = [
               {
                 path: 'bookings/:id',
                 lazy: page(() => import('./features/bookings/BookingPages.jsx'), 'BookingPage'),
+              },
+              {
+                path: 'notifications',
+                lazy: page(
+                  () => import('./features/notifications/NotificationsPage.jsx'),
+                  'NotificationsPage',
+                ),
               },
               {
                 path: 'bookings/:id/receipt',
@@ -180,6 +187,13 @@ export const routes = [
                     lazy: page(
                       () => import('./features/bookings/BookingPages.jsx'),
                       'DealerBookingPage',
+                    ),
+                  },
+                  {
+                    path: 'notifications',
+                    lazy: page(
+                      () => import('./features/notifications/NotificationsPage.jsx'),
+                      'DealerNotificationsPage',
                     ),
                   },
                   {
