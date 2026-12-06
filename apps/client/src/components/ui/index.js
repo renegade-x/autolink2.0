@@ -1,4 +1,5 @@
 // Design system components (DESIGN_SYSTEM 7). Import from 'components/ui'.
+export { BarChart } from './BarChart.jsx';
 export { Button } from './Button.jsx';
 export { CarCard } from './CarCard.jsx';
 export { Checkbox } from './Checkbox.jsx';
@@ -24,6 +25,7 @@ export { SegmentedControl } from './SegmentedControl.jsx';
 export { Select } from './Select.jsx';
 export { Sheet } from './Sheet.jsx';
 export { LoadingRegion, Skeleton } from './Skeleton.jsx';
+export { StatCard } from './StatCard.jsx';
 export { StatusBadge, statusLabel } from './StatusBadge.jsx';
 export { StatusTimeline } from './StatusTimeline.jsx';
 export { Switch } from './Switch.jsx';

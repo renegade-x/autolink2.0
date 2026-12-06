@@ -117,3 +117,30 @@ export function vehicleTitle(vehicle, fallback = 'Untitled car') {
   );
   return parts.length > 0 ? parts.join(' ') : fallback;
 }
+
+const MONTH_PATTERNS = Object.freeze({
+  short: 'MMM', // Dec
+  long: 'MMMM yyyy', // December 2026
+});
+
+/**
+ * A calendar month written 'YYYY-MM': "Dec" or "December 2026".
+ * @param {string} month
+ * @param {'short' | 'long'} [style]
+ */
+export function formatMonth(month, style = 'short') {
+  const pattern = MONTH_PATTERNS[style];
+  if (!pattern) throw new RangeError(`Unknown month style "${style}"`);
+  const first = `${month}-01`;
+  if (!isIsoDate(first)) throw new RangeError(`Expected a YYYY-MM month, got "${month}"`);
+  return format(parseISO(first), pattern);
+}
+
+/**
+ * Column heading parts for a calendar day: { weekday: "Tue", day: "15" }.
+ * @param {string} date business date
+ */
+export function formatCalendarDay(date) {
+  const { date: day } = toDisplayDate(date);
+  return { weekday: format(day, 'EEE'), day: format(day, 'd') };
+}

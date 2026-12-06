@@ -6,6 +6,7 @@ import {
   BLOCKING_BOOKING_STATUSES,
   canDealerChangeVehicleStatus,
   LIMITS,
+  monthRange,
   refineDriverFee,
   statusNeedsNoOpenBookings,
   statusNeedsPublishChecks,
@@ -16,6 +17,8 @@ import {
 import { withTransaction } from '../../db/tx.js';
 import { conflict, unprocessable } from '../../lib/AppError.js';
 import { getStorage } from '../../lib/storage.js';
+import { today } from '../../lib/time.js';
+import { fleetUtilisation } from '../dealer/index.js';
 import { getDealershipForOwner, getDefaults } from '../dealerships/index.js';
 import { assertEditable, loadOwnVehicle } from './vehicles.access.js';
 import { toDetail } from './vehicles.detail.js';
@@ -238,9 +241,16 @@ export async function duplicateVehicle(userId, vehicleId) {
  */
 export async function listMyFleet(userId, options) {
   const dealership = await getDealershipForOwner(userId);
-  const { items, total } = await repo.listFleet(dealership.id, options);
+  const [{ items, total }, utilisation] = await Promise.all([
+    repo.listFleet(dealership.id, options),
+    fleetUtilisation(dealership.id, monthRange(today())),
+  ]);
   return {
-    items: items.map(({ coverKey, ...item }) => ({ ...item, coverUrl: imageUrl(coverKey) })),
+    items: items.map(({ coverKey, ...item }) => ({
+      ...item,
+      coverUrl: imageUrl(coverKey),
+      utilisationPct: utilisation.byVehicle.get(item.id) ?? null,
+    })),
     page: options.page,
     pageSize: options.pageSize,
     total,

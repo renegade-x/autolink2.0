@@ -46,6 +46,18 @@
   --z-toast: 50;
   /* Tall tables scroll inside their frame so the sticky header stays in view. */
   --table-max-height: 70dvh;
+  /* Fleet calendar (DESIGN_SYSTEM FleetCalendar): car column and narrowest day column. */
+  --calendar-car-column: 7.5rem;
+  --calendar-day-min: 2.75rem;
+  /* A 44 px bar plus 6 px above and below. */
+  --calendar-row-height: 3.5rem;
+}
+
+/* Wider car names on the fleet calendar once there is room (md and up). */
+@media (min-width: 48rem) {
+  :root {
+    --calendar-car-column: 11rem;
+  }
 }
 
 [data-theme='light'] {

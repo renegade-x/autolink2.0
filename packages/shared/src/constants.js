@@ -215,3 +215,73 @@ export const REFERENCE_CODES = Object.freeze({
 });
 
 export const NOTIFICATION_POLL_MS = 30_000;
+
+/** Dealer dashboard rules (PRD 5.11). */
+export const DASHBOARD = Object.freeze({
+  /** A review at or below this rating raises a "low rating" alert. */
+  LOW_RATING_MAX: 2, // agent
+  /** How long a low rating stays "new" on the Overview. */
+  LOW_RATING_RECENT_DAYS: 14, // agent
+  /** Months shown in the Overview earnings chart, this month included. */
+  OVERVIEW_CHART_MONTHS: 6, // agent
+  /** Pending requests listed on the Overview. */
+  OVERVIEW_REQUESTS: 3, // agent
+});
+
+/** Bookings that use car-days for utilisation (requests do not, until accepted). */
+export const UTILISED_BOOKING_STATUSES = freeze([
+  BOOKING_STATUSES.CONFIRMED,
+  BOOKING_STATUSES.ACTIVE,
+  BOOKING_STATUSES.COMPLETED,
+]);
+
+/** Cars whose days count as available for utilisation: listed or paused. */
+export const UTILISATION_VEHICLE_STATUSES = freeze([
+  VEHICLE_STATUSES.ACTIVE,
+  VEHICLE_STATUSES.PAUSED,
+]);
+
+/** Cars shown as rows on the fleet calendar (archived and removed are hidden). */
+export const CALENDAR_VEHICLE_STATUSES = freeze([
+  VEHICLE_STATUSES.DRAFT,
+  VEHICLE_STATUSES.ACTIVE,
+  VEHICLE_STATUSES.PAUSED,
+]);
+
+/** Bookings drawn on the fleet calendar. */
+export const CALENDAR_BOOKING_STATUSES = freeze([
+  BOOKING_STATUSES.PENDING,
+  BOOKING_STATUSES.CONFIRMED,
+  BOOKING_STATUSES.ACTIVE,
+  BOOKING_STATUSES.COMPLETED,
+]);
+
+/** Bar kinds on the fleet calendar (DESIGN_SYSTEM FleetCalendar). */
+export const CALENDAR_BAR_KINDS = Object.freeze({
+  BOOKED: 'booked',
+  PENDING: 'pending',
+  BLACKOUT: 'blackout',
+});
+
+/** Overview agenda item kinds. */
+export const AGENDA_KINDS = Object.freeze({ PICKUP: 'pickup', RETURN: 'return' });
+
+/** Overview alert kinds (PRD 5.11). */
+export const ALERT_KINDS = Object.freeze({
+  REQUEST_EXPIRING: 'request_expiring',
+  NO_PHOTOS: 'no_photos',
+  LOW_RATING: 'low_rating',
+});
+
+/** Earnings CSV header, in column order. Amounts are plain integers (PKR). */
+export const EARNINGS_CSV_COLUMNS = freeze([
+  'Reference',
+  'Return date',
+  'Car',
+  'Customer',
+  'Days',
+  'Payment',
+  'Trip total (PKR)',
+  'Extra km (PKR)',
+  'Earnings (PKR)',
+]);

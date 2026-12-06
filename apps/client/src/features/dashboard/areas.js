@@ -1,26 +1,7 @@
 /**
- * Empty-state copy for dashboard areas until their phases fill them in
- * (fleet, requests, bookings, reviews, notifications and profile have their own pages).
+ * Empty-state copy for admin areas until phase 15 fills them in.
  * Keyed by route path segment ('' = overview).
  */
-export const DEALER_AREAS = Object.freeze({
-  '': {
-    title: 'Overview',
-    emptyTitle: 'Your dashboard',
-    emptyText: 'Requests, today’s pickups and returns, and this month’s earnings will show here.',
-  },
-  calendar: {
-    title: 'Calendar',
-    emptyTitle: 'Nothing scheduled',
-    emptyText: 'See every car’s bookings and blocked dates on one calendar.',
-  },
-  earnings: {
-    title: 'Earnings',
-    emptyTitle: 'No earnings yet',
-    emptyText: 'Completed trips add up here, month by month.',
-  },
-});
-
 export const ADMIN_AREAS = Object.freeze({
   '': {
     title: 'Overview',

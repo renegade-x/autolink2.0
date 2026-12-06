@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  formatCalendarDay,
   formatDate,
   formatDateTime,
   formatDays,
+  formatMonth,
   formatPKR,
   formatRange,
   formatTimeLeft,
@@ -94,5 +96,23 @@ describe('vehicleTitle', () => {
   it('falls back for an empty draft', () => {
     expect(vehicleTitle({})).toBe('Untitled car');
     expect(vehicleTitle({ make: '' }, 'New car')).toBe('New car');
+  });
+});
+
+describe('formatMonth', () => {
+  it('writes a month short or long', () => {
+    expect(formatMonth('2026-12')).toBe('Dec');
+    expect(formatMonth('2027-01', 'long')).toBe('January 2027');
+  });
+
+  it('rejects bad months and styles', () => {
+    expect(() => formatMonth('2026-13')).toThrow(RangeError);
+    expect(() => formatMonth('2026-12', 'tiny')).toThrow(RangeError);
+  });
+});
+
+describe('formatCalendarDay', () => {
+  it('splits a business date into weekday and day', () => {
+    expect(formatCalendarDay('2026-12-15')).toEqual({ weekday: 'Tue', day: '15' });
   });
 });

@@ -10,7 +10,7 @@ import { AppShell } from './components/layout/AppShell.jsx';
 import { DealerShell } from './components/layout/DealerShell.jsx';
 import { PageSkeleton } from './components/layout/PageSkeleton.jsx';
 import { GuestOnly, RequireRole } from './features/auth/guards.jsx';
-import { ADMIN_AREAS, DEALER_AREAS } from './features/dashboard/areas.js';
+import { ADMIN_AREAS } from './features/dashboard/areas.js';
 import { RequireCompleteDealership } from './features/dealership/RequireCompleteDealership.jsx';
 import { ErrorPage } from './pages/ErrorPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -161,7 +161,27 @@ export const routes = [
               {
                 element: <DealerShell />,
                 children: [
-                  ...areaRoutes(DEALER_AREAS, 'Dealer dashboard', 'dealer-area'),
+                  {
+                    index: true,
+                    lazy: page(
+                      () => import('./features/dashboard/OverviewPage.jsx'),
+                      'OverviewPage',
+                    ),
+                  },
+                  {
+                    path: 'calendar',
+                    lazy: page(
+                      () => import('./features/dashboard/CalendarPage.jsx'),
+                      'CalendarPage',
+                    ),
+                  },
+                  {
+                    path: 'earnings',
+                    lazy: page(
+                      () => import('./features/dashboard/EarningsPage.jsx'),
+                      'EarningsPage',
+                    ),
+                  },
                   {
                     path: 'fleet',
                     lazy: page(() => import('./features/fleet/FleetPage.jsx'), 'FleetPage'),

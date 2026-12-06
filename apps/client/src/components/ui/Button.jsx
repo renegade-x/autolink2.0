@@ -21,10 +21,11 @@ const SIZES = {
 };
 
 /**
- * Button (DESIGN_SYSTEM 7). Renders a router <Link> when given `to`.
+ * Button (DESIGN_SYSTEM 7). Renders a router <Link> when given `to`, and a plain
+ * <a> when given `href` (files the browser downloads, such as CSV).
  * `loading` shows a spinner, disables the button and announces busy state.
  * @param {{ variant?: keyof VARIANTS, size?: keyof SIZES, loading?: boolean,
- *   fullWidth?: boolean, to?: string, type?: 'button' | 'submit' | 'reset' } & Record<string, any>} props
+ *   fullWidth?: boolean, to?: string, href?: string, type?: 'button' | 'submit' | 'reset' } & Record<string, any>} props
  */
 export function Button({
   variant = 'primary',
@@ -32,6 +33,7 @@ export function Button({
   loading = false,
   fullWidth = false,
   to,
+  href,
   type = 'button',
   disabled,
   className,
@@ -47,6 +49,13 @@ export function Button({
     </>
   );
 
+  if (href) {
+    return (
+      <a ref={ref} href={href} className={classes} {...props}>
+        {content}
+      </a>
+    );
+  }
   if (to) {
     return (
       <Link ref={ref} to={to} className={classes} aria-disabled={disabled || undefined} {...props}>

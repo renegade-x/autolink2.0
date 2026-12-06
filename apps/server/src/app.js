@@ -14,6 +14,7 @@ import { requestId } from './middleware/requestId.js';
 import { heicFrameHeaders, securityHeaders } from './middleware/security.js';
 import { authRouter } from './modules/auth/index.js';
 import { bookingsRouter } from './modules/bookings/index.js';
+import { dealerRouter } from './modules/dealer/index.js';
 import { dealershipsRouter } from './modules/dealerships/index.js';
 import { favouritesRouter } from './modules/favourites/index.js';
 import { healthRouter } from './modules/health/index.js';
@@ -35,6 +36,7 @@ function createApiRouter() {
   api.use(authRouter);
   api.use(usersRouter);
   api.use(dealershipsRouter);
+  api.use(dealerRouter);
   api.use(vehiclesRouter);
   api.use(bookingsRouter);
   api.use(favouritesRouter);

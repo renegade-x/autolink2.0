@@ -31,10 +31,13 @@ const COLUMNS = [
     cell: (v) => (
       <div className="flex items-center gap-3">
         <Cover vehicle={v} />
-        <div className="flex min-w-0 flex-col">
+        <div className="flex max-w-48 min-w-0 flex-col" title={vehicleTitle(v)}>
           <span className="truncate font-semibold">{vehicleTitle(v)}</span>
           <span className="truncate text-meta text-fg-muted">
             {[v.pickupArea, v.city].filter(Boolean).join(', ') || 'No pickup place yet'}
+          </span>
+          <span className="text-meta text-fg-muted" data-testid={`fleet-photos-${v.id}`}>
+            {v.photoCount === 1 ? '1 photo' : `${v.photoCount} photos`}
           </span>
         </div>
       </div>
@@ -56,13 +59,6 @@ const COLUMNS = [
     cell: (v) => <span className="tabular">{v.pricePerDay ? formatPKR(v.pricePerDay) : '-'}</span>,
   },
   {
-    key: 'photos',
-    header: 'Photos',
-    className: 'text-right',
-    sortValue: (v) => v.photoCount,
-    cell: (v) => <span className="tabular">{v.photoCount}</span>,
-  },
-  {
     key: 'rating',
     header: 'Rating',
     sortValue: (v) => v.avgRating,
@@ -75,6 +71,18 @@ const COLUMNS = [
           {v.avgRating.toFixed(1)}
           <span className="text-fg-muted">({v.reviewCount})</span>
         </span>
+      ),
+  },
+  {
+    key: 'utilisation',
+    header: 'Utilisation',
+    className: 'text-right',
+    sortValue: (v) => v.utilisationPct,
+    cell: (v) =>
+      v.utilisationPct === null ? (
+        <span className="text-fg-muted">–</span>
+      ) : (
+        <span className="tabular">{v.utilisationPct}%</span>
       ),
   },
   {

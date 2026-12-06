@@ -1,6 +1,7 @@
 // Public surface of @autolink/shared: import everything from '@autolink/shared'.
 export * from './bookingStatus.js';
 export * from './constants.js';
+export * from './dashboard.js';
 export * from './dates.js';
 export * from './format.js';
 export * from './labels.js';

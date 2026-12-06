@@ -1,5 +1,6 @@
 import {
   availabilityQuerySchema,
+  blackoutSchema,
   compareQuerySchema,
   fleetQuerySchema,
   imageOrderSchema,
@@ -111,3 +112,18 @@ vehiclesRouter.put(
   controller.replaceImage,
 );
 vehiclesRouter.delete(`${PATH}/images/:imageId`, dealer, byImageId, controller.deleteImage);
+
+// Blackouts (PRD 5.11).
+vehiclesRouter.get(`${PATH}/blocks`, dealer, byId, controller.listBlocks);
+vehiclesRouter.post(
+  `${PATH}/blocks`,
+  dealer,
+  validate({ params: uuidParams('id'), body: blackoutSchema }),
+  controller.createBlock,
+);
+vehiclesRouter.delete(
+  `${PATH}/blocks/:blockId`,
+  dealer,
+  validate({ params: uuidParams('id', 'blockId') }),
+  controller.deleteBlock,
+);

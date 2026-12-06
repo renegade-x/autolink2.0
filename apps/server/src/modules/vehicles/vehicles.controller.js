@@ -1,3 +1,4 @@
+import * as blocks from './vehicleBlocks.service.js';
 import * as images from './vehicleImages.service.js';
 import * as catalogue from './vehicles.catalogue.service.js';
 import * as service from './vehicles.service.js';
@@ -92,6 +93,24 @@ export async function replaceImage(req, res) {
       req.file,
     ),
   });
+}
+
+/** GET /api/dealer/vehicles/:id/blocks @type {import('express').RequestHandler} */
+export async function listBlocks(req, res) {
+  res.json({ items: await blocks.listVehicleBlocks(req.user.id, req.params.id) });
+}
+
+/** POST /api/dealer/vehicles/:id/blocks @type {import('express').RequestHandler} */
+export async function createBlock(req, res) {
+  res
+    .status(201)
+    .json({ block: await blocks.createVehicleBlock(req.user.id, req.params.id, req.body) });
+}
+
+/** DELETE /api/dealer/vehicles/:id/blocks/:blockId @type {import('express').RequestHandler} */
+export async function deleteBlock(req, res) {
+  await blocks.deleteVehicleBlock(req.user.id, req.params.id, req.params.blockId);
+  res.status(204).end();
 }
 
 /** GET /api/vehicles @type {import('express').RequestHandler} */

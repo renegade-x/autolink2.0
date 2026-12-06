@@ -35,4 +35,10 @@ export const queryKeys = Object.freeze({
   dealershipFleet: (id) => ['dealerships', id, 'vehicles'],
   dealershipReviews: (id) => ['dealerships', id, 'reviews'],
   dealerReviews: (params) => (params ? ['dealer', 'reviews', params] : ['dealer', 'reviews']),
+  /** Dashboard read models (PRD 5.11); under 'dealer' so booking changes refresh them. */
+  dealerOverview: ['dealer', 'overview'],
+  fleetCalendar: (from, to) => ['dealer', 'calendar', from, to],
+  earnings: (from, to) => ['dealer', 'earnings', from, to],
+  /** A car's blackouts; under vehicle(id), so car invalidation covers them. */
+  vehicleBlocks: (id) => ['dealer', 'vehicle', id, 'blocks'],
 });
