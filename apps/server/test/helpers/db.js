@@ -135,3 +135,44 @@ export function insertVehicleImage(db, vehicleId, overrides = {}) {
     ...overrides,
   });
 }
+
+/** Payment status a booking in this status normally has (PRD 5.9). */
+const PAYMENT_FOR_STATUS = {
+  card: {
+    pending: 'authorised',
+    confirmed: 'paid',
+    active: 'paid',
+    completed: 'paid',
+    declined: 'refunded',
+    cancelled: 'refunded',
+    expired: 'refunded',
+  },
+  cash: {
+    pending: 'due_at_pickup',
+    confirmed: 'due_at_pickup',
+    active: 'paid',
+    completed: 'paid',
+    declined: 'void',
+    cancelled: 'void',
+    expired: 'void',
+  },
+};
+
+/**
+ * The payment row for a booking row, consistent with its method and status.
+ * @param {import('pg').ClientBase} db
+ * @param {Record<string, any>} booking a row from insertBooking
+ * @param {Record<string, unknown>} [overrides]
+ */
+export function insertPayment(db, booking, overrides = {}) {
+  const method = booking.payment_method;
+  return insertOne(db, 'payments', {
+    booking_id: booking.id,
+    method,
+    amount: booking.total,
+    status: PAYMENT_FOR_STATUS[method][booking.status],
+    card_last4: method === 'card' ? '4242' : null,
+    reference: `PAY-T${String(next()).padStart(9, '0')}`,
+    ...overrides,
+  });
+}

@@ -199,6 +199,10 @@ export const BOOKING_RULES = Object.freeze({
 export const ERROR_CODES = Object.freeze({
   BOOKING_OVERLAP: 'BOOKING_OVERLAP',
   VEHICLE_NOT_BOOKABLE: 'VEHICLE_NOT_BOOKABLE',
+  INVALID_TRANSITION: 'INVALID_TRANSITION',
+  CANCELLATION_CLOSED: 'CANCELLATION_CLOSED',
+  REQUEST_EXPIRED: 'REQUEST_EXPIRED',
+  PICKUP_TOO_EARLY: 'PICKUP_TOO_EARLY',
 });
 
 /** Human-readable codes: no 0/O or 1/I, so they read back cleanly over the phone. */

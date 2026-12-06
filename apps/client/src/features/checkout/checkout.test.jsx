@@ -273,6 +273,7 @@ describe('paymentSentence', () => {
     ['card', 'refunded', 'Rs 48,000 refunded to your card ending 4242.'],
     ['cash', 'due_at_pickup', 'Pay Rs 48,000 in cash when you pick up the car.'],
     ['cash', 'paid', 'Rs 48,000 paid in cash.'],
+    ['cash', 'void', 'Nothing to pay: the trip did not go ahead.'],
   ])('%s %s', (method, status, sentence) => {
     expect(paymentSentence({ ...base, method, status })).toBe(sentence);
   });

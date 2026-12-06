@@ -6,8 +6,11 @@ import {
   currentYearInKarachi,
   daysInclusive,
   isCancellationOpen,
+  isPickupDayReached,
+  isRequestOpen,
   isIsoDate,
   rangesOverlapInclusive,
+  requestExpiresAt,
   startOfBusinessDay,
   todayInKarachi,
 } from '../src/dates.js';
@@ -110,5 +113,29 @@ describe('cancellation window', () => {
 
   it('rejects malformed dates', () => {
     expect(() => startOfBusinessDay('12/12/2026')).toThrow(RangeError);
+  });
+});
+
+describe('request expiry', () => {
+  const createdAt = '2026-12-10T08:30:00.000Z';
+
+  it('expires 24 hours after the request', () => {
+    expect(requestExpiresAt(createdAt).toISOString()).toBe('2026-12-11T08:30:00.000Z');
+  });
+
+  it('is open until the last millisecond before expiry', () => {
+    expect(isRequestOpen(createdAt, new Date('2026-12-11T08:29:59.999Z'))).toBe(true);
+    expect(isRequestOpen(createdAt, new Date('2026-12-11T08:30:00.000Z'))).toBe(false);
+  });
+});
+
+describe('isPickupDayReached', () => {
+  it('turns true at Karachi midnight on the pickup date, not New York midnight', () => {
+    expect(isPickupDayReached('2026-12-11', new Date('2026-12-10T18:59:59.999Z'))).toBe(false);
+    expect(isPickupDayReached('2026-12-11', new Date('2026-12-10T19:00:00.000Z'))).toBe(true);
+  });
+
+  it('stays true after the pickup date', () => {
+    expect(isPickupDayReached('2026-12-11', new Date('2026-12-20T12:00:00.000Z'))).toBe(true);
   });
 });

@@ -24,6 +24,7 @@ export { Select } from './Select.jsx';
 export { Sheet } from './Sheet.jsx';
 export { LoadingRegion, Skeleton } from './Skeleton.jsx';
 export { StatusBadge, statusLabel } from './StatusBadge.jsx';
+export { StatusTimeline } from './StatusTimeline.jsx';
 export { Switch } from './Switch.jsx';
 export { Tabs } from './Tabs.jsx';
 export { Textarea } from './Textarea.jsx';

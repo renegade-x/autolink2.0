@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import { api, isApiError } from '../../lib/api.js';
@@ -46,21 +46,5 @@ export function useCreateBooking() {
         queryClient.invalidateQueries({ queryKey: ['quote'] });
       }
     },
-  });
-}
-
-/** GET /bookings/:id (with its events). @param {string} id */
-export function useBooking(id) {
-  return useQuery({
-    queryKey: queryKeys.booking(id),
-    queryFn: async ({ signal }) => (await api.get(`/bookings/${id}`, { signal })).booking,
-  });
-}
-
-/** GET /bookings/:id/receipt @param {string} id */
-export function useReceipt(id) {
-  return useQuery({
-    queryKey: queryKeys.receipt(id),
-    queryFn: async ({ signal }) => (await api.get(`/bookings/${id}/receipt`, { signal })).receipt,
   });
 }

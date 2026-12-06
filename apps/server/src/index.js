@@ -6,6 +6,7 @@ import process from 'node:process';
 import { createApp } from './app.js';
 import { EnvError, getEnv } from './config/env.js';
 import { closePool } from './db/pool.js';
+import { startExpiryJob } from './jobs/expireRequests.js';
 import { logger } from './lib/logger.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -25,8 +26,9 @@ function loadEnvOrExit() {
  * Gives up after 10 s so a stuck request cannot block a deploy (ARCHITECTURE 11).
  * @param {import('node:http').Server} server
  * @param {string} signal
+ * @param {{ stop: () => void | Promise<void> }} jobs
  */
-async function shutdown(server, signal) {
+async function shutdown(server, signal, jobs) {
   logger.info({ signal }, 'Shutting down');
   const timer = setTimeout(() => {
     logger.error('Shutdown timed out; exiting');
@@ -34,6 +36,7 @@ async function shutdown(server, signal) {
   }, SHUTDOWN_TIMEOUT_MS);
   timer.unref();
 
+  await jobs.stop();
   await new Promise((resolve) => {
     server.close(resolve);
     server.closeIdleConnections();
@@ -51,13 +54,14 @@ const server = createApp({ env }).listen(env.PORT, (error) => {
   }
   logger.info(`API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
+const jobs = startExpiryJob();
 
 let shuttingDown = false;
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.once(signal, () => {
     if (shuttingDown) return;
     shuttingDown = true;
-    shutdown(server, signal).catch((error) => {
+    shutdown(server, signal, jobs).catch((error) => {
       logger.error({ err: error }, 'Shutdown failed');
       process.exit(1);
     });

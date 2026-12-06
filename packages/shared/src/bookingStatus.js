@@ -3,7 +3,13 @@
  * Time rules (cancellation window, pickup date) and ownership are checked by the
  * server's booking service; this module answers "is this move allowed for this actor".
  */
-import { ACTORS, BOOKING_STATUSES as S, BOOKING_TABS } from './constants.js';
+import {
+  ACTORS,
+  BOOKING_STATUSES as S,
+  BOOKING_TABS,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES as P,
+} from './constants.js';
 
 /**
  * @typedef {object} Transition
@@ -87,4 +93,29 @@ export function tabForStatus(status) {
   const tab = Object.keys(TAB_STATUSES).find((key) => TAB_STATUSES[key].includes(status));
   if (!tab) throw new RangeError(`Unknown booking status "${status}"`);
   return tab;
+}
+
+/**
+ * The payment's next status when a booking moves to `to` (PRD 5.9), or null when
+ * it stays. Card: authorised → paid on confirm; refunded when the booking ends
+ * without a trip. Cash: paid at pickup; void when the booking ends without a trip.
+ * @param {string} to the booking's new status
+ * @param {{ method: string, status: string }} payment
+ * @returns {string | null}
+ */
+export function paymentStatusAfter(to, { method, status }) {
+  const card = method === PAYMENT_METHODS.CARD;
+  switch (to) {
+    case S.CONFIRMED:
+      return card && status === P.AUTHORISED ? P.PAID : null;
+    case S.ACTIVE:
+      return !card && status === P.DUE_AT_PICKUP ? P.PAID : null;
+    case S.DECLINED:
+    case S.CANCELLED:
+    case S.EXPIRED:
+      if (card) return [P.AUTHORISED, P.PAID].includes(status) ? P.REFUNDED : null;
+      return status === P.DUE_AT_PICKUP ? P.VOID : null;
+    default:
+      return null;
+  }
 }

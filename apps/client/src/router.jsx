@@ -70,7 +70,7 @@ export const routes = [
             lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
           },
           {
-            // Checkout and receipts: customers only; guests sign in and come back.
+            // Checkout, bookings and receipts: customers only; guests sign in and come back.
             element: <RequireRole roles={[ROLES.CUSTOMER]} />,
             children: [
               {
@@ -83,6 +83,17 @@ export const routes = [
                   () => import('./features/checkout/ConfirmationPage.jsx'),
                   'ConfirmationPage',
                 ),
+              },
+              {
+                path: 'bookings',
+                lazy: page(
+                  () => import('./features/bookings/MyBookingsPage.jsx'),
+                  'MyBookingsPage',
+                ),
+              },
+              {
+                path: 'bookings/:id',
+                lazy: page(() => import('./features/bookings/BookingPages.jsx'), 'BookingPage'),
               },
               {
                 path: 'bookings/:id/receipt',
@@ -148,6 +159,27 @@ export const routes = [
                     lazy: page(
                       () => import('./features/fleet/VehicleFormPage.jsx'),
                       'EditVehiclePage',
+                    ),
+                  },
+                  {
+                    path: 'requests',
+                    lazy: page(
+                      () => import('./features/bookings/RequestsPage.jsx'),
+                      'RequestsPage',
+                    ),
+                  },
+                  {
+                    path: 'bookings',
+                    lazy: page(
+                      () => import('./features/bookings/DealerBookingsPage.jsx'),
+                      'DealerBookingsPage',
+                    ),
+                  },
+                  {
+                    path: 'bookings/:id',
+                    lazy: page(
+                      () => import('./features/bookings/BookingPages.jsx'),
+                      'DealerBookingPage',
                     ),
                   },
                   {

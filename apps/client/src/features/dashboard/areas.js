@@ -1,6 +1,6 @@
 /**
  * Empty-state copy for dashboard areas until their phases fill them in
- * (fleet and profile have their own pages).
+ * (fleet, requests, bookings and profile have their own pages).
  * Keyed by route path segment ('' = overview).
  */
 export const DEALER_AREAS = Object.freeze({
@@ -8,16 +8,6 @@ export const DEALER_AREAS = Object.freeze({
     title: 'Overview',
     emptyTitle: 'Your dashboard',
     emptyText: 'Requests, today’s pickups and returns, and this month’s earnings will show here.',
-  },
-  requests: {
-    title: 'Requests',
-    emptyTitle: 'No requests waiting',
-    emptyText: 'New booking requests appear here for you to accept or decline.',
-  },
-  bookings: {
-    title: 'Bookings',
-    emptyTitle: 'No bookings yet',
-    emptyText: 'Confirmed, active and past bookings for your cars appear here.',
   },
   calendar: {
     title: 'Calendar',

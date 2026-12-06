@@ -81,6 +81,23 @@ export function formatRange(from, to) {
 }
 
 /**
+ * Time left until an instant, rounded down to minutes: "5 h 12 min", "12 min",
+ * "under 1 min"; "0 min" once it has passed.
+ * @param {string | number | Date} until
+ * @param {Date} [now]
+ */
+export function formatTimeLeft(until, now = new Date()) {
+  const ms = new Date(until).getTime() - now.getTime();
+  if (ms <= 0) return '0 min';
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes === 0) return 'under 1 min';
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+/**
  * "1 day", "3 days" (never nights).
  * @param {number} days
  */

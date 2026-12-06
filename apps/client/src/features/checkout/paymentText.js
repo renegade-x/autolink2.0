@@ -7,9 +7,9 @@ import { formatPKR, PAYMENT_METHODS, PAYMENT_STATUSES } from '@autolink/shared';
 export function paymentSentence({ method, status, amount, cardLast4 }) {
   const total = formatPKR(amount);
   if (method === PAYMENT_METHODS.CASH) {
-    return status === PAYMENT_STATUSES.PAID
-      ? `${total} paid in cash.`
-      : `Pay ${total} in cash when you pick up the car.`;
+    if (status === PAYMENT_STATUSES.PAID) return `${total} paid in cash.`;
+    if (status === PAYMENT_STATUSES.VOID) return 'Nothing to pay: the trip did not go ahead.';
+    return `Pay ${total} in cash when you pick up the car.`;
   }
   const card = `your card ending ${cardLast4}`;
   switch (status) {

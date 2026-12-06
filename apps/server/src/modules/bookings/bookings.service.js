@@ -155,8 +155,11 @@ export async function createBooking(customerId, idempotencyKey, request) {
   }
 }
 
-/** @param {{ 400: string, 800: string } | null} keys */
-function coverUrls(keys) {
+/**
+ * Public URLs for a car's cover keys.
+ * @param {{ 400: string, 800: string } | null} keys
+ */
+export function coverUrls(keys) {
   if (!keys) return null;
   const storage = getStorage();
   return { 400: storage.url(keys[400]), 800: storage.url(keys[800]) };

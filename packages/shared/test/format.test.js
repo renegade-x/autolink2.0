@@ -6,6 +6,7 @@ import {
   formatDays,
   formatPKR,
   formatRange,
+  formatTimeLeft,
   vehicleTitle,
 } from '../src/format.js';
 
@@ -55,6 +56,21 @@ describe('formatRange', () => {
     ['2026-12-28', '2027-01-02', '28 Dec 2026 to 2 Jan 2027'],
   ])('%s to %s → %s', (from, to, expected) => {
     expect(formatRange(from, to)).toBe(expected);
+  });
+});
+
+describe('formatTimeLeft', () => {
+  const now = new Date('2026-12-10T08:00:00.000Z');
+  const at = (ms) => new Date(now.getTime() + ms);
+  it.each([
+    [5 * 3600_000 + 12 * 60_000 + 59_000, '5 h 12 min'],
+    [3 * 3600_000, '3 h'],
+    [12 * 60_000 + 30_000, '12 min'],
+    [59_999, 'under 1 min'],
+    [0, '0 min'],
+    [-60_000, '0 min'],
+  ])('%i ms → %s', (ms, text) => {
+    expect(formatTimeLeft(at(ms), now)).toBe(text);
   });
 });
 

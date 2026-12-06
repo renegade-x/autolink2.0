@@ -20,7 +20,7 @@ import {
 import { isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
-import { useReceipt } from './useCheckout.js';
+import { useReceipt } from '../bookings/useBookings.js';
 
 /** @param {{ title: string, children: import('react').ReactNode }} props */
 function Block({ title, children }) {

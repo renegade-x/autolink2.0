@@ -5,6 +5,7 @@ import {
   findTransition,
   isTerminalStatus,
   nextStatuses,
+  paymentStatusAfter,
   tabForStatus,
 } from '../src/bookingStatus.js';
 import { BOOKING_STATUS_VALUES } from '../src/constants.js';
@@ -113,5 +114,31 @@ describe('tabForStatus', () => {
 
   it('rejects unknown statuses', () => {
     expect(() => tabForStatus('lost')).toThrow(RangeError);
+  });
+});
+
+describe('paymentStatusAfter (PRD 5.9)', () => {
+  const card = (status) => ({ method: 'card', status });
+  const cash = (status) => ({ method: 'cash', status });
+
+  it.each([
+    ['confirmed', card('authorised'), 'paid'],
+    ['confirmed', card('paid'), null],
+    ['confirmed', cash('due_at_pickup'), null],
+    ['active', cash('due_at_pickup'), 'paid'],
+    ['active', card('paid'), null],
+    ['completed', card('paid'), null],
+    ['completed', cash('paid'), null],
+    ['declined', card('authorised'), 'refunded'],
+    ['expired', card('authorised'), 'refunded'],
+    ['cancelled', card('authorised'), 'refunded'],
+    ['cancelled', card('paid'), 'refunded'],
+    ['cancelled', card('refunded'), null],
+    ['declined', cash('due_at_pickup'), 'void'],
+    ['expired', cash('due_at_pickup'), 'void'],
+    ['cancelled', cash('due_at_pickup'), 'void'],
+    ['cancelled', cash('paid'), null],
+  ])('%s with %o → %s', (to, payment, expected) => {
+    expect(paymentStatusAfter(to, payment)).toBe(expected);
   });
 });

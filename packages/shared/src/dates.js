@@ -3,7 +3,15 @@
  * calendar day in Asia/Karachi. "Today" and deadlines never use the machine's zone.
  */
 import { TZDate, tz } from '@date-fns/tz';
-import { addDays, differenceInCalendarDays, format, isValid, parseISO, subHours } from 'date-fns';
+import {
+  addDays,
+  addHours,
+  differenceInCalendarDays,
+  format,
+  isValid,
+  parseISO,
+  subHours,
+} from 'date-fns';
 
 import { APP_TIMEZONE, BOOKING_RULES } from './constants.js';
 
@@ -102,4 +110,31 @@ export function cancellationDeadline(startDate) {
  */
 export function isCancellationOpen(startDate, now = new Date()) {
   return now.getTime() < cancellationDeadline(startDate).getTime();
+}
+
+/**
+ * When an unanswered request expires: 24 hours after it was made (PRD 5.8).
+ * @param {string | Date} createdAt
+ * @returns {Date}
+ */
+export function requestExpiresAt(createdAt) {
+  return addHours(new Date(createdAt), BOOKING_RULES.REQUEST_EXPIRY_HOURS);
+}
+
+/**
+ * Whether the dealer can still answer the request.
+ * @param {string | Date} createdAt
+ * @param {Date} [now]
+ */
+export function isRequestOpen(createdAt, now = new Date()) {
+  return now.getTime() < requestExpiresAt(createdAt).getTime();
+}
+
+/**
+ * Whether the car can be handed over: from 00:00 Karachi on the pickup date (PRD 5.8).
+ * @param {string} startDate
+ * @param {Date} [now]
+ */
+export function isPickupDayReached(startDate, now = new Date()) {
+  return todayInKarachi(now) >= startDate;
 }

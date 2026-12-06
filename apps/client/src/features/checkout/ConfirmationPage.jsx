@@ -12,10 +12,10 @@ import {
 import { isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
+import { useBooking } from '../bookings/useBookings.js';
 import { CheckoutSteps } from './CheckoutSteps.jsx';
 import { paymentSentence } from './paymentText.js';
 import { TripSummary } from './TripSummary.jsx';
-import { useBooking } from './useCheckout.js';
 
 /** @param {{ booking: Record<string, any> }} props */
 function Outcome({ booking }) {
@@ -51,10 +51,17 @@ function Outcome({ booking }) {
         {paymentSentence(booking.payment)}
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button to={`/bookings/${booking.id}/receipt`} data-testid="confirmation-receipt">
+        <Button to={`/bookings/${booking.id}`} data-testid="confirmation-booking">
+          View booking
+        </Button>
+        <Button
+          to={`/bookings/${booking.id}/receipt`}
+          variant="secondary"
+          data-testid="confirmation-receipt"
+        >
           View receipt
         </Button>
-        <Button to="/cars" variant="secondary" data-testid="confirmation-browse">
+        <Button to="/cars" variant="ghost" data-testid="confirmation-browse">
           Browse more cars
         </Button>
       </div>

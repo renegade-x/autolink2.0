@@ -16,6 +16,10 @@ export const queryKeys = Object.freeze({
   quote: (input) => ['quote', input],
   /** The customer's bookings: every list and detail starts with 'bookings'. */
   bookings: ['bookings'],
+  myBookings: (tab, page) => ['bookings', 'list', tab, page],
   booking: (id) => ['bookings', id],
   receipt: (id) => ['bookings', id, 'receipt'],
+  /** The dealer's requests and bookings pages. */
+  dealerRequests: ['dealer', 'requests'],
+  dealerBookings: (params) => (params ? ['dealer', 'bookings', params] : ['dealer', 'bookings']),
 });

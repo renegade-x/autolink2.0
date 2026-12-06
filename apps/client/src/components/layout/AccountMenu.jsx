@@ -1,5 +1,5 @@
 import { ROLES } from '@autolink/shared';
-import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -102,6 +102,17 @@ export function AccountMenu({ user }) {
                 <LayoutDashboard aria-hidden="true" className="size-4" />
               )}
               {user.role === ROLES.ADMIN ? 'Admin panel' : 'Dealer dashboard'}
+            </Link>
+          )}
+          {user.role === ROLES.CUSTOMER && (
+            <Link
+              to="/bookings"
+              className={ITEM}
+              onClick={() => setOpen(false)}
+              data-testid="account-menu-bookings"
+            >
+              <CalendarDays aria-hidden="true" className="size-4" />
+              My bookings
             </Link>
           )}
           <SegmentedControl
