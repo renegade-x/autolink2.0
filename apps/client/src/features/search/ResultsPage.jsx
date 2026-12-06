@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { Button, EmptyState, Pagination, Select } from '../../components/ui/index.js';
+import { cn } from '../../lib/cn.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import { useCompare } from '../compare/CompareContext.jsx';
+import { CompareTray } from '../compare/CompareTray.jsx';
 import { CarGrid } from './CarGrid.jsx';
 import { FilterBar } from './FilterBar.jsx';
 import { SearchPanel } from './SearchPanel.jsx';
@@ -52,8 +55,15 @@ export function ResultsPage() {
     driver: state.driver,
   }).toString();
 
+  const comparing = useCompare().picks.length > 0;
   return (
-    <div className="mx-auto flex w-full max-w-content flex-col gap-6 px-5 py-8 md:px-8 md:py-12">
+    <div
+      className={cn(
+        'mx-auto flex w-full max-w-content flex-col gap-6 px-5 py-8 md:px-8 md:py-12',
+        // Room for the compare tray so it never covers the last cards or the pages.
+        comparing && 'pb-48 md:pb-32',
+      )}
+    >
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
@@ -105,6 +115,7 @@ export function ResultsPage() {
         pageSize={PAGINATION.DEFAULT_PAGE_SIZE}
         testId="results-grid"
         linkSearch={tripQuery}
+        compare
         empty={
           <EmptyState
             icon={SearchX}
@@ -130,6 +141,7 @@ export function ResultsPage() {
         testIdPrefix="results-page"
         className="justify-center"
       />
+      <CompareTray />
     </div>
   );
 }

@@ -1,5 +1,12 @@
 import { ROLES } from '@autolink/shared';
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronDown,
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -113,6 +120,17 @@ export function AccountMenu({ user }) {
             >
               <CalendarDays aria-hidden="true" className="size-4" />
               My bookings
+            </Link>
+          )}
+          {user.role === ROLES.CUSTOMER && (
+            <Link
+              to="/saved"
+              className={ITEM}
+              onClick={() => setOpen(false)}
+              data-testid="account-menu-saved"
+            >
+              <Heart aria-hidden="true" className="size-4" />
+              Saved cars
             </Link>
           )}
           <SegmentedControl

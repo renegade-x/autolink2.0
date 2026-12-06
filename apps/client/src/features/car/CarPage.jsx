@@ -5,6 +5,7 @@ import { ErrorState, LoadingRegion, RatingStars, Skeleton } from '../../componen
 import { isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
+import { FavouriteButton } from '../favourites/FavouriteButton.jsx';
 import { CarGrid } from '../search/CarGrid.jsx';
 import { readSearch, searchToParams } from '../search/searchParams.js';
 import {
@@ -69,9 +70,12 @@ export function CarPage() {
           <div className="grid gap-10 lg:grid-cols-3">
             <div className="flex flex-col gap-8 lg:col-span-2">
               <header className="flex flex-col gap-3">
-                <h1 className="heading text-h1-sm md:text-h1" data-testid="car-title">
-                  {title}
-                </h1>
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="heading text-h1-sm md:text-h1" data-testid="car-title">
+                    {title}
+                  </h1>
+                  <FavouriteButton car={vehicle.data} look="inline" className="shrink-0" />
+                </div>
                 <p className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
                   <RatingStars average={vehicle.data.avgRating} count={vehicle.data.reviewCount} />
                   <span>

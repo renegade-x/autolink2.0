@@ -1,5 +1,6 @@
 import {
   availabilityQuerySchema,
+  compareQuerySchema,
   fleetQuerySchema,
   imageOrderSchema,
   LIMITS,
@@ -31,6 +32,12 @@ vehiclesRouter.get('/features', controller.listFeatures);
 
 // Public catalogue (PRD 5.5-5.7): live cars only.
 vehiclesRouter.get('/vehicles', validate({ query: vehicleSearchQuerySchema }), controller.search);
+// Before /vehicles/:id, which would read "compare" as an id.
+vehiclesRouter.get(
+  '/vehicles/compare',
+  validate({ query: compareQuerySchema }),
+  controller.compare,
+);
 vehiclesRouter.get('/vehicles/:id', byId, controller.getPublic);
 vehiclesRouter.get(
   '/vehicles/:id/availability',

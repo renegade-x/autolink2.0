@@ -38,6 +38,8 @@
 
 /* Z-index scale (DESIGN_SYSTEM 4); use as z-(--z-overlay). */
 :root {
+  /* Controls on a card above its full-card link (heart, compare tick). */
+  --z-raised: 1;
   --z-sticky: 10;
   --z-dropdown: 20;
   --z-overlay: 40;
@@ -245,6 +247,11 @@
   body:has([data-bottom-nav]) [data-toast-region] {
     bottom: --spacing(20);
   }
+}
+
+/* Keep toasts clear of the compare tray while cars are ticked (results page). */
+body:has([data-compare-tray]) [data-toast-region] {
+  bottom: --spacing(36);
 }
 
 /* Reduced motion: no transforms or pulses, only fades (DESIGN_SYSTEM 5). */

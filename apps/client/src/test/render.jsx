@@ -7,6 +7,7 @@ import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { ToastProvider } from '../components/ui/index.js';
+import { CompareProvider } from '../features/compare/CompareContext.jsx';
 import { queryKeys } from '../lib/queryKeys.js';
 import { ThemeProvider } from '../lib/theme.jsx';
 
@@ -25,7 +26,9 @@ export function renderWithApp(uiOrRoutes, { path = '/', user } = {}) {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <RouterProvider router={router} />
+          <CompareProvider>
+            <RouterProvider router={router} />
+          </CompareProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,

@@ -110,6 +110,37 @@ export async function getVehicleDetail(id) {
 }
 
 /**
+ * Live cars as search cards, in the order of `ids`; cars that are not live are left out.
+ * @param {string[]} ids
+ */
+export async function getVehicleCards(ids) {
+  const byId = new Map((await catalogue.findLiveVehiclesByIds(ids)).map((card) => [card.id, card]));
+  return ids.filter((id) => byId.has(id)).map((id) => toCardView(byId.get(id)));
+}
+
+/**
+ * GET /vehicles/compare: the picked cars side by side, in the order given, with
+ * their features and rules. Cars no longer listed come back in `missing`, so a
+ * shared link still opens.
+ * @param {string[]} ids 2-3 distinct ids (validated)
+ */
+export async function compareVehicles(ids) {
+  const cards = await getVehicleCards(ids);
+  const vehicles = await Promise.all(
+    cards.map(async (card) => {
+      const [features, rules] = await Promise.all([
+        catalogue.findVehicleFeatures(card.id),
+        repo.findVehicleRules(card.id),
+      ]);
+      const { quote: _quote, ...car } = card;
+      return { ...car, features, rules };
+    }),
+  );
+  const found = new Set(cards.map((card) => card.id));
+  return { vehicles, missing: ids.filter((id) => !found.has(id)) };
+}
+
+/**
  * GET /vehicles/:id/availability: days that cannot be booked in the window.
  * @param {string} id
  * @param {{ from: string, to: string }} window (validated, at most 120 days)

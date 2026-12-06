@@ -212,6 +212,24 @@ export async function findLiveVehicle(id, client) {
 }
 
 /**
+ * Live cars among the given ids as cards (any order; missing or hidden cars left out).
+ * @param {string[]} ids
+ */
+export async function findLiveVehiclesByIds(ids, client) {
+  if (ids.length === 0) return [];
+  const { rows } = await query(
+    `WITH ${LIVE_CARS}
+     SELECT ${cardColumns('$2')}
+     FROM live c
+     ${CARD_JOINS}
+     WHERE c.id = ANY($1::uuid[])`,
+    [ids, BOOKING_RULES.GREAT_DEAL_BELOW_AVG_PCT],
+    client,
+  );
+  return rows.map(toCard);
+}
+
+/**
  * The car's rating per aspect (vehicle_rating_stats), or null without reviews.
  * @param {string} vehicleId
  */

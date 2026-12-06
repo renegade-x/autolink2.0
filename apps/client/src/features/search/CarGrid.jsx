@@ -1,5 +1,7 @@
 import { CarCard, ErrorState, LoadingRegion, Skeleton } from '../../components/ui/index.js';
 import { cn } from '../../lib/cn.js';
+import { CompareCheckbox } from '../compare/CompareCheckbox.jsx';
+import { FavouriteButton } from '../favourites/FavouriteButton.jsx';
 import { usePrefetchVehicle } from './useCatalogue.js';
 
 /** Card grids: 280 px minimum on Home, 340 px on results (DESIGN_SYSTEM 4). */
@@ -25,8 +27,9 @@ function CardSkeleton() {
  * Cars from a search query, with loading, error and empty states.
  * @param {{ query: import('@tanstack/react-query').UseQueryResult<any>, pageSize: number,
  *   testId: string, compact?: boolean, empty?: import('react').ReactNode,
- *   linkSearch?: string, items?: any[] }} props
- *   `items` overrides `query.data.items` (for endpoints that return a bare list).
+ *   linkSearch?: string, items?: any[], compare?: boolean }} props
+ *   `items` overrides `query.data.items` (for endpoints that return a bare list);
+ *   `compare` adds the compare tick (results only, DESIGN_SYSTEM 7).
  */
 export function CarGrid({
   query,
@@ -36,6 +39,7 @@ export function CarGrid({
   empty = null,
   linkSearch = '',
   items,
+  compare = false,
 }) {
   const prefetch = usePrefetchVehicle();
   const grid = cn('grid gap-6', compact ? GRID.compact : GRID.results);
@@ -63,6 +67,8 @@ export function CarGrid({
             to={`/cars/${car.id}${linkSearch ? `?${linkSearch}` : ''}`}
             onPrefetch={() => prefetch(car.id)}
             className="flex-1"
+            topRight={<FavouriteButton car={car} />}
+            footer={compare ? <CompareCheckbox car={car} /> : null}
           />
         </li>
       ))}

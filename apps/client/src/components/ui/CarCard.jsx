@@ -48,10 +48,21 @@ function Price({ car, testId }) {
 /**
  * A car in a grid (DESIGN_SYSTEM 7). The title link covers the whole card;
  * `onPrefetch` runs on hover and focus so the car page opens fast.
+ * `topRight` (on the photo) and `footer` (under the dealer line) hold controls such
+ * as the heart and the compare tick; they sit above the card link.
  * @param {{ car: Record<string, any>, to: string, onPrefetch?: () => void,
- *   headingLevel?: 'h2' | 'h3', className?: string }} props
+ *   headingLevel?: 'h2' | 'h3', className?: string, topRight?: import('react').ReactNode,
+ *   footer?: import('react').ReactNode }} props
  */
-export function CarCard({ car, to, onPrefetch, headingLevel: Heading = 'h3', className }) {
+export function CarCard({
+  car,
+  to,
+  onPrefetch,
+  headingLevel: Heading = 'h3',
+  className,
+  topRight,
+  footer,
+}) {
   const title = vehicleTitle(car);
   const testId = `car-card-${car.id}`;
   const specs = [
@@ -82,6 +93,7 @@ export function CarCard({ car, to, onPrefetch, headingLevel: Heading = 'h3', cla
           />
         )}
         <Badges greatDeal={car.greatDeal} instantBook={car.instantBook} />
+        {topRight && <div className="absolute top-3 right-3">{topRight}</div>}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-4">
@@ -112,6 +124,7 @@ export function CarCard({ car, to, onPrefetch, headingLevel: Heading = 'h3', cla
           city={car.dealership.city}
           logoUrl={car.dealership.logoUrl}
         />
+        {footer}
       </div>
     </article>
   );
