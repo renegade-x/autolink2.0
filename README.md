@@ -4,7 +4,7 @@
 
 AutoLink 2.0 is a full rebuild on **PostgreSQL, Express, React and Node (PERN)**, written in JavaScript.
 
-> **Status:** in active development. Phases 0-7 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser). Search and car detail are next. See [Roadmap](#roadmap).
+> **Status:** in active development. Phases 0-8 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser), and search and car detail (home search, filters and sorting in the URL, trip totals on every card, availability calendar and live price breakdown). Booking and checkout are next. See [Roadmap](#roadmap).
 
 ---
 
@@ -186,8 +186,9 @@ npm test
 - **Auth and users:** every sign-up rule, duplicate emails, generic login errors, cookie flags and remember-me lifetime, forged tokens, role checks (403), suspended users, sessions ending after a password change, avatar content checks and rate limits (429).
 - **Dealerships and vehicles:** a dealer cannot read or change another dealer's car (403 on every route), publishing is blocked with one clear reason per problem (incomplete profile, no photos, missing fields), price limits at each edge, the driver fee rule, status changes (archive refused while bookings are open), duplicates and fleet paging.
 - **Photos:** files are checked by content (a renamed PDF is refused even with a `.jpg` name), rotated, stripped of EXIF and GPS data and saved in three sizes; the 11th photo is refused and its files removed; parallel uploads get distinct positions; reordering always leaves exactly one cover; a live car cannot lose its last photo.
+- **Search and quotes:** cars with a pending, confirmed or active booking or a blackout in the range are hidden (others are not), a return on the pickup day counts as a clash, filters combine, unknown sort orders are refused, card totals and `POST /quotes` both equal the shared `quote()`, and the "Great deal" edge at 10% below the average.
 - **Server API (coming):** service tests against a separate `autolink_test` database and API tests for auth, permissions, validation, not-found, conflicts, and a concurrency test where 20 simultaneous bookings for the same dates produce exactly one booking.
-- **Client:** components (button loading state, input error wiring, tab keyboard navigation, modal focus trap, pagination), the login redirect rules, route guards, the login form (shared validation, server errors on fields, network failure), logout from protected pages, the 404 page, the onboarding guard, server errors on dealership fields, the car form's driver-fee rule and changed-fields-only saves, fleet status actions and table sorting, and the photo uploader (a per-file error while other files upload, retry, HEIC conversion, the 10-photo limit, replace and remove). Date picker, price breakdown and compare tray tests arrive with those features.
+- **Client:** components (button loading state, input error wiring, tab keyboard navigation, modal focus trap, pagination), the login redirect rules, route guards, the login form (shared validation, server errors on fields, network failure), logout from protected pages, the 404 page, the onboarding guard, server errors on dealership fields, the car form's driver-fee rule and changed-fields-only saves, fleet status actions and table sorting, and the photo uploader (a per-file error while other files upload, retry, HEIC conversion, the 10-photo limit, replace and remove), the date picker (past and booked days, the 30-day limit, no range across a booked day), the price breakdown, search state in the URL and the results page filters. Compare tray tests arrive with those features.
 
 Interactive elements carry stable `id`, `name` and `data-testid` attributes, ready for a browser end-to-end suite later.
 
@@ -211,8 +212,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | 5   | Client foundation and design system                     | ✅ Done |
 | 6   | Dealerships and vehicle management                      | ✅ Done |
 | 7   | Image upload                                            | ✅ Done |
-| 8   | Search and car detail                                   | Next    |
-| 9   | Booking creation and checkout                           |         |
+| 8   | Search and car detail                                   | ✅ Done |
+| 9   | Booking creation and checkout                           | Next    |
 | 10  | Booking lifecycle                                       |         |
 | 11  | Notifications                                           |         |
 | 12  | Favourites and compare                                  |         |

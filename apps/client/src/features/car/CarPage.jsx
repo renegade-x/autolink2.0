@@ -1,0 +1,131 @@
+import { addDaysToDate, LIMITS, todayInKarachi, vehicleTitle } from '@autolink/shared';
+import { useParams, useSearchParams } from 'react-router';
+
+import { ErrorState, LoadingRegion, RatingStars, Skeleton } from '../../components/ui/index.js';
+import { isApiError } from '../../lib/api.js';
+import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
+import { CarGrid } from '../search/CarGrid.jsx';
+import { readSearch, searchToParams } from '../search/searchParams.js';
+import {
+  usePublicVehicle,
+  useSimilarVehicles,
+  useVehicleAvailability,
+} from '../search/useCatalogue.js';
+import { BookingCard } from './BookingCard.jsx';
+import {
+  DealerCard,
+  DetailSection,
+  FeatureList,
+  RatingSummary,
+  RuleList,
+  SpecChips,
+} from './CarDetails.jsx';
+import { Gallery } from './Gallery.jsx';
+import { MobileBookBar } from './MobileBookBar.jsx';
+
+/** The calendar shows booked days for the next 120 days. */
+function availabilityWindow() {
+  const from = todayInKarachi();
+  return { from, to: addDaysToDate(from, LIMITS.AVAILABILITY_RANGE_MAX_DAYS - 1) };
+}
+
+function CarPageSkeleton() {
+  return (
+    <LoadingRegion label="Loading car" className="flex flex-col gap-6">
+      <Skeleton className="aspect-16/9 w-full" />
+      <Skeleton className="h-10 w-2/3" />
+      <Skeleton className="h-6 w-1/3" />
+    </LoadingRegion>
+  );
+}
+
+/** Car detail (DESIGN_SYSTEM 8.3). Trip dates and rental kind live in the URL. */
+export function CarPage() {
+  const { id } = useParams();
+  const [params, setParams] = useSearchParams();
+  const search = readSearch(params);
+  const trip = { from: search.from, to: search.to, driver: search.driver };
+  const vehicle = usePublicVehicle(id);
+  const availability = useVehicleAvailability(id, availabilityWindow());
+  const similar = useSimilarVehicles(id);
+  const title = vehicle.data ? vehicleTitle(vehicle.data) : 'Car';
+  useDocumentTitle(title);
+
+  const onTripChange = (patch) =>
+    setParams(searchToParams({ ...trip, ...patch }), { replace: true });
+
+  if (vehicle.isError && isApiError(vehicle.error) && vehicle.error.status === 404) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-content flex-col gap-8 px-5 pt-8 pb-28 md:px-8 md:pt-12 lg:pb-12">
+      {vehicle.isPending && <CarPageSkeleton />}
+      {vehicle.isError && <ErrorState testId="car-error" onRetry={() => vehicle.refetch()} />}
+      {vehicle.data && (
+        <>
+          <Gallery photos={vehicle.data.images} title={title} />
+          <div className="grid gap-10 lg:grid-cols-3">
+            <div className="flex flex-col gap-8 lg:col-span-2">
+              <header className="flex flex-col gap-3">
+                <h1 className="heading text-h1-sm md:text-h1" data-testid="car-title">
+                  {title}
+                </h1>
+                <p className="flex flex-wrap items-center gap-3 text-sm text-fg-muted">
+                  <RatingStars average={vehicle.data.avgRating} count={vehicle.data.reviewCount} />
+                  <span>
+                    Pickup in {vehicle.data.pickupArea}, {vehicle.data.city}
+                  </span>
+                </p>
+                <SpecChips vehicle={vehicle.data} />
+              </header>
+              {vehicle.data.description && (
+                <DetailSection id="car-about" title="About this car">
+                  <p className="max-w-prose whitespace-pre-line text-fg-muted">
+                    {vehicle.data.description}
+                  </p>
+                </DetailSection>
+              )}
+              <DetailSection id="car-features-title" title="Features">
+                <FeatureList features={vehicle.data.features} />
+              </DetailSection>
+              <DetailSection id="car-rules-title" title="Rules of the car">
+                <RuleList rules={vehicle.data.rules} />
+              </DetailSection>
+              <DetailSection id="car-rating-title" title="Ratings">
+                <RatingSummary vehicle={vehicle.data} />
+              </DetailSection>
+              <DetailSection id="car-dealer-title" title="Dealership">
+                <DealerCard dealership={vehicle.data.dealership} />
+              </DetailSection>
+            </div>
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <BookingCard
+                vehicle={vehicle.data}
+                trip={trip}
+                onTripChange={onTripChange}
+                unavailable={availability.data?.unavailable ?? []}
+              />
+            </div>
+          </div>
+          <section aria-labelledby="car-similar" className="flex flex-col gap-6">
+            <h2 id="car-similar" className="heading text-h2-sm">
+              Similar cars
+            </h2>
+            <CarGrid
+              query={similar}
+              items={similar.data}
+              pageSize={LIMITS.SIMILAR_VEHICLES_MAX}
+              testId="car-similar-grid"
+              compact
+              linkSearch={searchToParams(trip).toString()}
+              empty={<p className="text-sm text-fg-muted">No similar cars right now.</p>}
+            />
+          </section>
+          <MobileBookBar vehicle={vehicle.data} trip={trip} />
+        </>
+      )}
+    </div>
+  );
+}

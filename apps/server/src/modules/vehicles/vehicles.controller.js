@@ -1,4 +1,5 @@
 import * as images from './vehicleImages.service.js';
+import * as catalogue from './vehicles.catalogue.service.js';
 import * as service from './vehicles.service.js';
 
 /** GET /api/features @type {import('express').RequestHandler} */
@@ -91,4 +92,29 @@ export async function replaceImage(req, res) {
       req.file,
     ),
   });
+}
+
+/** GET /api/vehicles @type {import('express').RequestHandler} */
+export async function search(req, res) {
+  res.json(await catalogue.searchVehicles(req.query));
+}
+
+/** GET /api/vehicles/:id @type {import('express').RequestHandler} */
+export async function getPublic(req, res) {
+  res.json({ vehicle: await catalogue.getVehicleDetail(req.params.id) });
+}
+
+/** GET /api/vehicles/:id/availability @type {import('express').RequestHandler} */
+export async function availability(req, res) {
+  res.json(await catalogue.getVehicleAvailability(req.params.id, req.query));
+}
+
+/** GET /api/vehicles/:id/similar @type {import('express').RequestHandler} */
+export async function similar(req, res) {
+  res.json(await catalogue.getSimilarVehicles(req.params.id));
+}
+
+/** POST /api/quotes @type {import('express').RequestHandler} */
+export async function quoteTrip(req, res) {
+  res.json(await catalogue.quoteTrip(req.body));
 }

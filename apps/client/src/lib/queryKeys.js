@@ -8,4 +8,10 @@ export const queryKeys = Object.freeze({
   /** Every fleet page; pass params for one page. */
   fleet: (params) => (params ? ['dealer', 'fleet', params] : ['dealer', 'fleet']),
   vehicle: (id) => ['dealer', 'vehicle', id],
+  /** Public catalogue (PRD 5.5, 5.6). */
+  search: (query) => ['vehicles', 'search', query],
+  publicVehicle: (id) => ['vehicles', id],
+  availability: (id, from, to) => ['vehicles', id, 'availability', from, to],
+  similar: (id) => ['vehicles', id, 'similar'],
+  quote: (input) => ['quote', input],
 });

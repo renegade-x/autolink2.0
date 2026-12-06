@@ -1,2 +1,2 @@
-/** Vehicles module: feature catalogue and the dealer's listings (search and detail come in Phase 8). */
+/** Vehicles module: feature catalogue, the dealer's listings, photos, and the public catalogue (search, detail, quotes). */
 export { vehiclesRouter } from './vehicles.routes.js';

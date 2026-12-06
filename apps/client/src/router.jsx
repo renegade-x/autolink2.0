@@ -62,6 +62,14 @@ export const routes = [
         children: [
           { index: true, lazy: page(() => import('./features/home/HomePage.jsx'), 'HomePage') },
           {
+            path: 'cars',
+            lazy: page(() => import('./features/search/ResultsPage.jsx'), 'ResultsPage'),
+          },
+          {
+            path: 'cars/:id',
+            lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
+          },
+          {
             element: <GuestOnly />,
             children: [
               {

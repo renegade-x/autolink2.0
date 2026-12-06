@@ -51,9 +51,21 @@ function useDialogFocus(open, panelRef) {
  * Escape and scrim click close, focus returns to the opener (DESIGN_SYSTEM 7).
  * @param {{ open: boolean, onClose: () => void, title: string, description?: string,
  *   children?: import('react').ReactNode, footer?: import('react').ReactNode,
- *   placement: 'center' | 'bottom', testId?: string }} props
+ *   placement: 'center' | 'bottom' | 'full', testId?: string,
+ *   onKeyDown?: (event: import('react').KeyboardEvent) => void }} props
+ *   onKeyDown gets every other key (e.g. arrows in a photo viewer).
  */
-export function Dialog({ open, onClose, title, description, children, footer, placement, testId }) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  placement,
+  testId,
+  onKeyDown: onOtherKey,
+}) {
   const panelRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -67,15 +79,19 @@ export function Dialog({ open, onClose, title, description, children, footer, pl
       onClose();
     } else if (event.key === 'Tab') {
       trapTab(event, panelRef.current);
+    } else {
+      onOtherKey?.(event);
     }
   };
 
   const bottom = placement === 'bottom';
+  const full = placement === 'full';
   return createPortal(
     <div
       className={cn(
         'fixed inset-0 z-(--z-overlay) flex bg-scrim animate-fade-in',
-        bottom ? 'items-end justify-center' : 'items-center justify-center p-5',
+        bottom && 'items-end justify-center',
+        placement === 'center' && 'items-center justify-center p-5',
       )}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -91,10 +107,10 @@ export function Dialog({ open, onClose, title, description, children, footer, pl
         onKeyDown={onKeyDown}
         data-testid={testId}
         className={cn(
-          'flex max-h-[90dvh] w-full flex-col border border-hairline bg-surface-1 text-fg',
-          bottom
-            ? 'max-w-xl rounded-t-md animate-sheet-up md:mb-8 md:rounded-md'
-            : 'max-w-lg rounded-md animate-fade-in',
+          'flex w-full flex-col border-hairline bg-surface-1 text-fg',
+          full ? 'h-dvh animate-fade-in' : 'max-h-[90dvh] border',
+          bottom && 'max-w-xl rounded-t-md animate-sheet-up md:mb-8 md:rounded-md',
+          placement === 'center' && 'max-w-lg rounded-md animate-fade-in',
         )}
       >
         <header className="flex items-start justify-between gap-4 border-b border-hairline p-5 pr-3">
@@ -116,7 +132,11 @@ export function Dialog({ open, onClose, title, description, children, footer, pl
             <X aria-hidden="true" />
           </IconButton>
         </header>
-        {children && <div className="overflow-y-auto p-5">{children}</div>}
+        {children && (
+          <div className={cn('overflow-y-auto p-5', full && 'flex min-h-0 flex-1 flex-col')}>
+            {children}
+          </div>
+        )}
         {footer && (
           <footer className="flex flex-wrap justify-end gap-3 border-t border-hairline p-5">
             {footer}

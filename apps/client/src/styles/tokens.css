@@ -139,6 +139,9 @@
   --container-content: 80rem; /* 1280 px */
   --container-auth: 27.5rem; /* 440 px auth panel */
   --container-prose: 70ch;
+  /* Card grid minimum widths (DESIGN_SYSTEM 4): 280 px on Home, 340 px on results. */
+  --container-card-min: 17.5rem;
+  --container-card-min-results: 21.25rem;
 
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
   --animate-fade-in: fade-in var(--duration-base) var(--ease-out-soft);

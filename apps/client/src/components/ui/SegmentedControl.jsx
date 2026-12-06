@@ -40,7 +40,7 @@ export function SegmentedControl({
               data-testid={name ? `${name}-${option.value}` : undefined}
               onClick={() => onChange(option.value)}
               className={cn(
-                'min-h-touch flex-1 rounded-sm px-4 text-sm font-semibold',
+                'min-h-touch flex-1 rounded-sm px-4 text-sm font-semibold whitespace-nowrap',
                 'transition-colors duration-(--duration-fast)',
                 selected ? 'bg-accent text-on-accent' : 'text-fg-muted hover:text-fg',
               )}

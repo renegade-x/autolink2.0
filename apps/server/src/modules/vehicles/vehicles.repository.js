@@ -43,7 +43,7 @@ const FIELD_KEYS = Object.keys(FIELD_COLUMNS);
  */
 
 /** @returns {Vehicle} */
-const toVehicle = (row) => ({
+export const toVehicle = (row) => ({
   id: row.id,
   dealershipId: row.dealership_id,
   ...Object.fromEntries(FIELD_KEYS.map((key) => [key, row[FIELD_COLUMNS[key]]])),

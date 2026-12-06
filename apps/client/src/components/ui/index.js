@@ -1,7 +1,9 @@
 // Design system components (DESIGN_SYSTEM 7). Import from 'components/ui'.
 export { Button } from './Button.jsx';
+export { CarCard } from './CarCard.jsx';
 export { Checkbox } from './Checkbox.jsx';
 export { DataTable } from './DataTable.jsx';
+export { DateRangePicker } from './DateRangePicker.jsx';
 export { DealerLine, monogram } from './DealerLine.jsx';
 export { EmptyState } from './EmptyState.jsx';
 export { ErrorState } from './ErrorState.jsx';
@@ -13,6 +15,10 @@ export { Logo } from './Logo.jsx';
 export { Modal } from './Modal.jsx';
 export { EyebrowRule, PageHeader } from './PageHeader.jsx';
 export { Pagination, pageWindow } from './Pagination.jsx';
+export { Popover } from './Popover.jsx';
+export { PriceBreakdown } from './PriceBreakdown.jsx';
+export { RatingBars } from './RatingBars.jsx';
+export { RatingStars } from './RatingStars.jsx';
 export { SegmentedControl } from './SegmentedControl.jsx';
 export { Select } from './Select.jsx';
 export { Sheet } from './Sheet.jsx';

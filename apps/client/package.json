@@ -20,6 +20,7 @@
     "heic2any": "^0.0.4",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "react-router": "^8.5.3",

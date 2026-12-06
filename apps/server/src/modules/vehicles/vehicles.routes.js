@@ -1,12 +1,15 @@
 import {
+  availabilityQuerySchema,
   fleetQuerySchema,
   imageOrderSchema,
   LIMITS,
+  quoteRequestSchema,
   ROLES,
   uuidParams,
   vehicleDraftCreateSchema,
   vehicleFeaturesSchema,
   vehicleRulesSchema,
+  vehicleSearchQuerySchema,
   vehicleStatusSchema,
   vehicleUpdateSchema,
 } from '@autolink/shared';
@@ -25,6 +28,17 @@ const byImageId = validate({ params: uuidParams('id', 'imageId') });
 const PATH = '/dealer/vehicles/:id';
 
 vehiclesRouter.get('/features', controller.listFeatures);
+
+// Public catalogue (PRD 5.5-5.7): live cars only.
+vehiclesRouter.get('/vehicles', validate({ query: vehicleSearchQuerySchema }), controller.search);
+vehiclesRouter.get('/vehicles/:id', byId, controller.getPublic);
+vehiclesRouter.get(
+  '/vehicles/:id/availability',
+  validate({ params: uuidParams('id'), query: availabilityQuerySchema }),
+  controller.availability,
+);
+vehiclesRouter.get('/vehicles/:id/similar', byId, controller.similar);
+vehiclesRouter.post('/quotes', validate({ body: quoteRequestSchema }), controller.quoteTrip);
 
 vehiclesRouter.get(
   '/dealer/vehicles',
