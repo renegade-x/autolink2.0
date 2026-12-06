@@ -43,13 +43,10 @@ export function useFeatures() {
 
 /** A write that returns `{ vehicle }`: store it and mark fleet pages stale. */
 function useVehicleWrite(request) {
-  const queryClient = useQueryClient();
+  const storeVehicle = useStoreVehicle();
   return useMutation({
     mutationFn: request,
-    onSuccess: ({ vehicle }) => {
-      queryClient.setQueryData(queryKeys.vehicle(vehicle.id), vehicle);
-      queryClient.invalidateQueries({ queryKey: queryKeys.fleet() });
-    },
+    onSuccess: ({ vehicle }) => storeVehicle(vehicle),
   });
 }
 
@@ -74,3 +71,22 @@ export const useChangeVehicleStatus = () =>
 
 export const useDuplicateVehicle = () =>
   useVehicleWrite((id) => api.post(`/dealer/vehicles/${id}/duplicate`));
+
+/** New order of every photo; the first is the cover. */
+export const useReorderPhotos = (id) =>
+  useVehicleWrite((imageIds) => api.patch(`/dealer/vehicles/${id}/images/order`, { imageIds }));
+
+export const useSetCoverPhoto = (id) =>
+  useVehicleWrite((imageId) => api.patch(`/dealer/vehicles/${id}/images/${imageId}/cover`));
+
+export const useDeletePhoto = (id) =>
+  useVehicleWrite((imageId) => api.delete(`/dealer/vehicles/${id}/images/${imageId}`));
+
+/** Stores the car an upload returned, the same way every other write does. */
+export function useStoreVehicle() {
+  const queryClient = useQueryClient();
+  return (vehicle) => {
+    queryClient.setQueryData(queryKeys.vehicle(vehicle.id), vehicle);
+    queryClient.invalidateQueries({ queryKey: queryKeys.fleet() });
+  };
+}

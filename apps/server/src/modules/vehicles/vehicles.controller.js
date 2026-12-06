@@ -1,3 +1,4 @@
+import * as images from './vehicleImages.service.js';
 import * as service from './vehicles.service.js';
 
 /** GET /api/features @type {import('express').RequestHandler} */
@@ -52,4 +53,42 @@ export async function changeStatus(req, res) {
 /** POST /api/dealer/vehicles/:id/duplicate @type {import('express').RequestHandler} */
 export async function duplicate(req, res) {
   res.status(201).json({ vehicle: await service.duplicateVehicle(req.user.id, req.params.id) });
+}
+
+/** POST /api/dealer/vehicles/:id/images (multipart "photos") @type {import('express').RequestHandler} */
+export async function addImages(req, res) {
+  res.status(201).json(await images.addVehicleImages(req.user.id, req.params.id, req.files ?? []));
+}
+
+/** PATCH /api/dealer/vehicles/:id/images/order @type {import('express').RequestHandler} */
+export async function reorderImages(req, res) {
+  res.json({
+    vehicle: await images.reorderVehicleImages(req.user.id, req.params.id, req.body.imageIds),
+  });
+}
+
+/** PATCH /api/dealer/vehicles/:id/images/:imageId/cover @type {import('express').RequestHandler} */
+export async function setCover(req, res) {
+  res.json({
+    vehicle: await images.setVehicleCover(req.user.id, req.params.id, req.params.imageId),
+  });
+}
+
+/** DELETE /api/dealer/vehicles/:id/images/:imageId @type {import('express').RequestHandler} */
+export async function deleteImage(req, res) {
+  res.json({
+    vehicle: await images.deleteVehicleImage(req.user.id, req.params.id, req.params.imageId),
+  });
+}
+
+/** PUT /api/dealer/vehicles/:id/images/:imageId (multipart "photo") @type {import('express').RequestHandler} */
+export async function replaceImage(req, res) {
+  res.json({
+    vehicle: await images.replaceVehicleImage(
+      req.user.id,
+      req.params.id,
+      req.params.imageId,
+      req.file,
+    ),
+  });
 }

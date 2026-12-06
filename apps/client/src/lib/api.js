@@ -63,10 +63,50 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
 
   const data = await readJson(response);
   if (response.ok) return data;
-  if (data?.code && typeof data.error === 'string') {
-    throw new ApiError(response.status, data.code, data.error, data.details);
-  }
-  throw new ApiError(response.status, 'UNEXPECTED_RESPONSE', FRIENDLY_SERVER_ERROR);
+  throw toApiError(response.status, data);
+}
+
+/** Our `{ error, code, details }` body as an ApiError; anything else is a generic one. */
+function toApiError(status, data) {
+  return data?.code && typeof data.error === 'string'
+    ? new ApiError(status, data.code, data.error, data.details)
+    : new ApiError(status, 'UNEXPECTED_RESPONSE', FRIENDLY_SERVER_ERROR);
+}
+
+/**
+ * Multipart upload that reports progress (fetch cannot), with the same answers and
+ * errors as apiRequest.
+ * @param {string} path
+ * @param {FormData} body
+ * @param {{ method?: 'POST' | 'PUT', onProgress?: (fraction: number) => void,
+ *   signal?: AbortSignal }} [options]
+ * @returns {Promise<any>}
+ * @throws {ApiError | DOMException} DOMException 'AbortError' when cancelled
+ */
+export function uploadWithProgress(path, body, { method = 'POST', onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `${API_BASE}${path}`);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      let data = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        // Not our JSON (proxy error page): reported as a server error below.
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(toApiError(xhr.status, data));
+    };
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK_ERROR', FRIENDLY_NETWORK_ERROR));
+    xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(body);
+  });
 }
 
 export const api = {

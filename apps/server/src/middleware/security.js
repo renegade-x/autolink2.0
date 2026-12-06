@@ -17,3 +17,26 @@ export const securityHeaders = helmet({
     },
   },
 });
+
+/**
+ * Only for the HEIC converter frame (/heic/*). heic2any compiles code at runtime,
+ * so this page alone allows 'unsafe-eval'. It runs in a sandboxed frame with an
+ * opaque origin, so its scripts are fetched cross-origin (hence CORP cross-origin),
+ * and only our own pages may embed it.
+ */
+export const heicFrameHeaders = helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'none'"],
+      scriptSrc: ["'self'", "'unsafe-eval'"],
+      imgSrc: ['blob:', 'data:'],
+      workerSrc: ['blob:'],
+      connectSrc: ['blob:', 'data:'],
+      baseUri: ["'none'"],
+      formAction: ["'none'"],
+      frameAncestors: ["'self'"],
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+});

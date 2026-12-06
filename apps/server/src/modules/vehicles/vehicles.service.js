@@ -5,7 +5,6 @@
 import {
   BLOCKING_BOOKING_STATUSES,
   canDealerChangeVehicleStatus,
-  isVehicleEditable,
   LIMITS,
   refineDriverFee,
   statusNeedsNoOpenBookings,
@@ -15,9 +14,11 @@ import {
 } from '@autolink/shared';
 
 import { withTransaction } from '../../db/tx.js';
-import { conflict, forbidden, notFound, unprocessable } from '../../lib/AppError.js';
+import { conflict, unprocessable } from '../../lib/AppError.js';
 import { getStorage } from '../../lib/storage.js';
 import { getDealershipForOwner, getDefaults } from '../dealerships/index.js';
+import { assertEditable, loadOwnVehicle } from './vehicles.access.js';
+import { toDetail } from './vehicles.detail.js';
 import * as repo from './vehicles.repository.js';
 
 /** @typedef {import('./vehicles.repository.js').Vehicle} Vehicle */
@@ -34,44 +35,6 @@ function driverFeeIssues(values) {
     addIssue: ({ path, message }) => issues.push({ path: path.join('.'), message }),
   });
   return issues;
-}
-
-/**
- * Loads a car for its owning dealer: 404 if it does not exist, 403 if another
- * dealership owns it.
- * @param {string} userId
- * @param {string} vehicleId
- * @param {{ lock?: boolean }} [options]
- */
-async function loadOwnVehicle(userId, vehicleId, options, client) {
-  const dealership = await getDealershipForOwner(userId, client);
-  const vehicle = await repo.findVehicle(vehicleId, options, client);
-  if (!vehicle) throw notFound('Car not found.');
-  if (vehicle.dealershipId !== dealership.id)
-    throw forbidden('This car belongs to another dealership.');
-  return { vehicle, dealership };
-}
-
-/** Archived (and admin-removed) cars cannot be changed until they are unarchived. */
-function assertEditable(vehicle) {
-  if (!isVehicleEditable(vehicle.status)) {
-    throw conflict('Unarchive this car before editing it.', 'VEHICLE_READ_ONLY');
-  }
-}
-
-/** The car with what the edit form needs. */
-async function toDetail(vehicle, client) {
-  // Sequential: a transaction client runs one query at a time.
-  const featureIds = await repo.findVehicleFeatureIds(vehicle.id, client);
-  const rules = await repo.findVehicleRules(vehicle.id, client);
-  const photos = await repo.findPhotoSummary(vehicle.id, client);
-  return {
-    ...vehicle,
-    featureIds,
-    rules,
-    photoCount: photos.photoCount,
-    coverUrl: imageUrl(photos.coverKey),
-  };
 }
 
 /**

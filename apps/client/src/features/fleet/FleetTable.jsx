@@ -4,7 +4,7 @@ import { Car, Star } from 'lucide-react';
 import { DataTable, StatusBadge } from '../../components/ui/index.js';
 import { FleetRowActions } from './FleetRowActions.jsx';
 
-/** Cover photo, or a placeholder until the car has photos (Phase 7). */
+/** Cover photo (400 px), or a placeholder while the car has none. */
 function Cover({ vehicle }) {
   return vehicle.coverUrl ? (
     <img

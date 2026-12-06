@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch-path=apps/server/src --watch-path=packages/shared/src --env-file-if-exists=.env apps/server/src/index.js",
+    "dev:server": "node scripts/dev-server.js",
     "dev:client": "npm run dev --workspace @autolink/client",
     "build": "npm run build --workspace @autolink/client",
     "start": "cross-env NODE_ENV=production node --env-file-if-exists=.env apps/server/src/index.js",

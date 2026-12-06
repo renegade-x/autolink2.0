@@ -11,7 +11,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { httpLogger } from './middleware/httpLogger.js';
 import { notFound } from './middleware/notFound.js';
 import { requestId } from './middleware/requestId.js';
-import { securityHeaders } from './middleware/security.js';
+import { heicFrameHeaders, securityHeaders } from './middleware/security.js';
 import { authRouter } from './modules/auth/index.js';
 import { dealershipsRouter } from './modules/dealerships/index.js';
 import { healthRouter } from './modules/health/index.js';
@@ -43,6 +43,7 @@ function createApiRouter() {
  * @param {string} distDir
  */
 function serveClient(app, distDir) {
+  app.use('/heic', heicFrameHeaders);
   app.use(
     express.static(distDir, {
       index: false,

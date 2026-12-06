@@ -30,6 +30,8 @@
   --color-danger: #ff6369;
   --color-info: #7fb2ff;
   --color-scrim: rgba(14, 14, 16, 0.88);
+  /* Text on a scrim over a photo: light in both themes (DESIGN_SYSTEM 2). */
+  --color-text-on-photo: #f5f3ee;
   --color-focus: #d9b26a;
   --color-chart-previous: #3a3a40;
 }
@@ -89,6 +91,7 @@
   --color-danger: var(--color-danger);
   --color-info: var(--color-info);
   --color-scrim: var(--color-scrim);
+  --color-on-photo: var(--color-text-on-photo);
   --color-focus: var(--color-focus);
   --color-chart-previous: var(--color-chart-previous);
 

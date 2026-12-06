@@ -32,16 +32,19 @@ export function useLeaveGuard(dirty) {
 
 /**
  * The in-app "leave without saving?" dialog for useLeaveGuard's blocker.
- * @param {{ blocker: ReturnType<typeof useBlocker> }} props
+ * @param {{ blocker: ReturnType<typeof useBlocker>, description?: string }} props
  */
-export function LeaveGuardDialog({ blocker }) {
+export function LeaveGuardDialog({
+  blocker,
+  description = 'Your changes on this step have not been saved.',
+}) {
   const open = blocker.state === 'blocked';
   return (
     <Modal
       open={open}
       onClose={() => blocker.reset?.()}
       title="Leave without saving?"
-      description="Your changes on this step have not been saved."
+      description={description}
       data-testid="leave-guard"
       footer={
         <>

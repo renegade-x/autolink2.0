@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>HEIC converter</title>
+  </head>
+  <body>
+    <!--
+      Runs heic2any away from the app: loaded in a sandboxed frame (opaque origin, no
+      access to the app or its cookies) and served with its own CSP that allows the
+      runtime code generation heic2any needs. See lib/heic.js and the server's
+      heicFrameHeaders.
+    -->
+    <script src="/heic/heic2any.min.js"></script>
+    <script src="/heic/frame.js"></script>
+  </body>
+</html>

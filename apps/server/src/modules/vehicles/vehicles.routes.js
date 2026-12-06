@@ -1,5 +1,7 @@
 import {
   fleetQuerySchema,
+  imageOrderSchema,
+  LIMITS,
   ROLES,
   uuidParams,
   vehicleDraftCreateSchema,
@@ -11,6 +13,7 @@ import {
 import { Router } from 'express';
 
 import { requireRole } from '../../middleware/auth.js';
+import { imageList, singleImage } from '../../middleware/upload.js';
 import { validate } from '../../middleware/validate.js';
 import * as controller from './vehicles.controller.js';
 
@@ -18,6 +21,7 @@ export const vehiclesRouter = Router();
 
 const dealer = requireRole(ROLES.DEALER);
 const byId = validate({ params: uuidParams('id') });
+const byImageId = validate({ params: uuidParams('id', 'imageId') });
 const PATH = '/dealer/vehicles/:id';
 
 vehiclesRouter.get('/features', controller.listFeatures);
@@ -61,3 +65,27 @@ vehiclesRouter.patch(
   controller.changeStatus,
 );
 vehiclesRouter.post(`${PATH}/duplicate`, dealer, byId, controller.duplicate);
+
+// Photos (PRD 5.4). Params are checked before multer reads the body.
+vehiclesRouter.post(
+  `${PATH}/images`,
+  dealer,
+  byId,
+  imageList('photos', LIMITS.PHOTOS.max),
+  controller.addImages,
+);
+vehiclesRouter.patch(
+  `${PATH}/images/order`,
+  dealer,
+  validate({ params: uuidParams('id'), body: imageOrderSchema }),
+  controller.reorderImages,
+);
+vehiclesRouter.patch(`${PATH}/images/:imageId/cover`, dealer, byImageId, controller.setCover);
+vehiclesRouter.put(
+  `${PATH}/images/:imageId`,
+  dealer,
+  byImageId,
+  singleImage('photo'),
+  controller.replaceImage,
+);
+vehiclesRouter.delete(`${PATH}/images/:imageId`, dealer, byImageId, controller.deleteImage);
