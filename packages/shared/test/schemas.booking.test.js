@@ -95,6 +95,14 @@ describe('cardSchema (simulated)', () => {
     expectInvalidAt(cardSchema, { ...card, number }, 'number');
   });
 
+  it('asks for an empty or blank card number first', () => {
+    for (const number of ['', '   ']) {
+      expect(expectInvalidAt(cardSchema, { ...card, number }, 'number')).toBe(
+        'Enter the card number.',
+      );
+    }
+  });
+
   it('is valid through the end of the expiry month', () => {
     expectValid(cardSchema, { ...card, expiry: '12/26' });
     expect(expectInvalidAt(cardSchema, { ...card, expiry: '11/26' }, 'expiry')).toBe(

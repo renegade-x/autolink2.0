@@ -4,7 +4,7 @@ import { Footer } from './Footer.jsx';
 import { Header } from './Header.jsx';
 
 /**
- * Public and customer pages: header, page, footer.
+ * Public and customer pages: header, page, footer. Printing (receipts) shows the page only.
  * @param {{ children?: import('react').ReactNode }} props children replace the route outlet
  */
 export function AppShell({ children }) {
@@ -16,11 +16,15 @@ export function AppShell({ children }) {
       >
         Skip to content
       </a>
-      <Header />
+      <div className="contents print:hidden">
+        <Header />
+      </div>
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children ?? <Outlet />}
       </main>
-      <Footer />
+      <div className="contents print:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }

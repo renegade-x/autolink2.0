@@ -195,4 +195,19 @@ export const BOOKING_RULES = Object.freeze({
   GREAT_DEAL_BELOW_AVG_PCT: 10,
 });
 
+/** API error codes the client acts on (the rest are shown as written). */
+export const ERROR_CODES = Object.freeze({
+  BOOKING_OVERLAP: 'BOOKING_OVERLAP',
+  VEHICLE_NOT_BOOKABLE: 'VEHICLE_NOT_BOOKABLE',
+});
+
+/** Human-readable codes: no 0/O or 1/I, so they read back cleanly over the phone. */
+export const REFERENCE_CODES = Object.freeze({
+  ALPHABET: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+  BOOKING_PREFIX: 'AL-',
+  BOOKING_LENGTH: 6,
+  PAYMENT_PREFIX: 'PAY-',
+  PAYMENT_LENGTH: 10,
+});
+
 export const NOTIFICATION_POLL_MS = 30_000;

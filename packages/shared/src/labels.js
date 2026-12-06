@@ -5,6 +5,8 @@ import {
   DRIVER_OPTIONS,
   FEATURE_GROUPS,
   FUEL_TYPES,
+  PAYMENT_METHOD_VALUES,
+  PAYMENT_STATUS_VALUES,
   RULE_KEYS,
   TRANSMISSIONS,
   VEHICLE_CATEGORIES,
@@ -66,3 +68,16 @@ export const FEATURE_GROUP_LABELS = labelsFor(FEATURE_GROUPS, {
  */
 export const optionsFrom = (labels) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+export const PAYMENT_METHOD_LABELS = labelsFor(PAYMENT_METHOD_VALUES, {
+  card: 'Card',
+  cash: 'Cash at pickup',
+});
+
+export const PAYMENT_STATUS_LABELS = labelsFor(PAYMENT_STATUS_VALUES, {
+  authorised: 'Authorised',
+  paid: 'Paid',
+  due_at_pickup: 'Due at pickup',
+  refunded: 'Refunded',
+  void: 'Void',
+});

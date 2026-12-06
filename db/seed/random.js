@@ -3,7 +3,9 @@
  * same ids, references and choices.
  */
 
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+import { REFERENCE_CODES } from '@autolink/shared';
+
+const CODE_ALPHABET = REFERENCE_CODES.ALPHABET;
 
 /**
  * @param {number} seed

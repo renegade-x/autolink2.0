@@ -4,6 +4,7 @@ import { AppError } from '../lib/AppError.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const AUTH_ATTEMPTS = 10;
+const BOOKING_ATTEMPTS = 20;
 
 /**
  * A per-IP limiter answering 429 RATE_LIMITED through the errorHandler.
@@ -30,4 +31,14 @@ export const signupLimiter = createRateLimiter({
   windowMs: FIFTEEN_MINUTES,
   limit: AUTH_ATTEMPTS,
   message: 'Too many sign-up attempts. Please wait 15 minutes and try again.',
+});
+
+/**
+ * Booking creation: 20 per 15 minutes per IP (CLAUDE.md 8). Retries with the
+ * same idempotency key count too, which is fine at this size.
+ */
+export const bookingLimiter = createRateLimiter({
+  windowMs: FIFTEEN_MINUTES,
+  limit: BOOKING_ATTEMPTS,
+  message: 'Too many booking attempts. Please wait 15 minutes and try again.',
 });

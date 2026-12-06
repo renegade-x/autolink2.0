@@ -14,4 +14,8 @@ export const queryKeys = Object.freeze({
   availability: (id, from, to) => ['vehicles', id, 'availability', from, to],
   similar: (id) => ['vehicles', id, 'similar'],
   quote: (input) => ['quote', input],
+  /** The customer's bookings: every list and detail starts with 'bookings'. */
+  bookings: ['bookings'],
+  booking: (id) => ['bookings', id],
+  receipt: (id) => ['bookings', id, 'receipt'],
 });

@@ -37,12 +37,14 @@ async function readJson(response) {
 
 /**
  * @param {string} path e.g. '/auth/me'
- * @param {{ method?: string, body?: unknown, signal?: AbortSignal }} [options]
- *   body: a plain object is sent as JSON; FormData is sent as multipart
+ * @param {{ method?: string, body?: unknown, signal?: AbortSignal,
+ *   headers?: Record<string, string> }} [options]
+ *   body: a plain object is sent as JSON; FormData is sent as multipart;
+ *   headers: extra request headers, e.g. Idempotency-Key
  * @returns {Promise<any>} parsed JSON, or null for 204
  * @throws {ApiError}
  */
-export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
+export async function apiRequest(path, { method = 'GET', body, signal, headers } = {}) {
   const isForm = body instanceof FormData;
   let response;
   try {
@@ -53,6 +55,7 @@ export async function apiRequest(path, { method = 'GET', body, signal } = {}) {
       headers: {
         Accept: 'application/json',
         ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
+        ...headers,
       },
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });

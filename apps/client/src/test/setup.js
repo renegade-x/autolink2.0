@@ -21,3 +21,6 @@ if (!window.matchMedia) {
     dispatchEvent: () => false,
   });
 }
+
+// ScrollRestoration scrolls on every navigation; jsdom only logs "not implemented".
+window.scrollTo = () => {};

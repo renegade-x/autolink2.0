@@ -67,7 +67,7 @@ function QuoteArea({ trip, quote }) {
 
 /**
  * The sticky booking card (DESIGN_SYSTEM 2.3 item 4: rosso top edge). The server
- * quote is the price shown; booking itself opens in Phase 9 at /book/:vehicleId.
+ * quote is the price shown; the button opens checkout at /book/:vehicleId.
  * @param {{ vehicle: Record<string, any>, trip: { from?: string, to?: string, driver?: string },
  *   onTripChange: (patch: Record<string, any>) => void,
  *   unavailable: { from: string, to: string }[] }} props

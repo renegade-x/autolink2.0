@@ -69,6 +69,32 @@
 }
 
 /*
+ * Paper (receipts): always Ivory-like ink on white, whatever the screen theme,
+ * so a Nero page never prints light text on white paper.
+ */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface-1: #ffffff;
+    --color-surface-2: #ffffff;
+    --color-surface-3: #efece5;
+    --color-hairline: #dedad1;
+    --color-text: #16161a;
+    --color-text-muted: #5e5e66;
+    --color-text-subtle: #6e6e76;
+    --color-accent: #16161a;
+    --color-on-accent: #ffffff;
+    --color-accent-text: #8c6a2a;
+    --color-success: #1e7d4f;
+    --color-warning: #8a5a00;
+    --color-danger: #b42318;
+    --color-info: #1f5fbf;
+  }
+}
+
+/*
  * Tailwind names. "fg" instead of "text" avoids classes like text-text.
  * Spacing uses Tailwind's 4 px scale, which covers the design system's steps.
  */

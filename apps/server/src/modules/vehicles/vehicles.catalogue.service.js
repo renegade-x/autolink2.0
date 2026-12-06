@@ -132,18 +132,49 @@ export async function getSimilarVehicles(id) {
  */
 export async function quoteTrip({ vehicleId, from, to, withDriver }) {
   const card = await loadLiveVehicle(vehicleId);
-  if (!isDriverChoiceAllowed(card.driverOption, withDriver)) {
-    throw unprocessable('Please check the highlighted fields.', [
-      {
-        path: 'withDriver',
-        message: withDriver
-          ? 'This car is not offered with a driver.'
-          : 'This car only comes with a driver.',
-      },
-    ]);
-  }
+  assertDriverChoice(card, withDriver);
   return {
     quote: quote({ vehicle: card, from, to, withDriver }),
     available: await catalogue.isVehicleFree(vehicleId, from, to),
   };
+}
+
+/**
+ * 422 at `withDriver` when the car is not offered that way (self-drive only or
+ * driver only).
+ * @param {{ driverOption: string }} vehicle
+ * @param {boolean} withDriver
+ */
+export function assertDriverChoice(vehicle, withDriver) {
+  if (isDriverChoiceAllowed(vehicle.driverOption, withDriver)) return;
+  throw unprocessable('Please check the highlighted fields.', [
+    {
+      path: 'withDriver',
+      message: withDriver
+        ? 'This car is not offered with a driver.'
+        : 'This car only comes with a driver.',
+    },
+  ]);
+}
+
+/**
+ * For booking creation: the car row locked FOR UPDATE inside the caller's
+ * transaction, so bookings and blackouts for one car run one at a time (ARCH 7.2).
+ * @param {string} id
+ * @param {import('pg').ClientBase} client
+ * @returns {Promise<import('./vehicles.repository.js').Vehicle | null>}
+ */
+export function lockVehicle(id, client) {
+  return repo.findVehicle(id, { lock: true }, client);
+}
+
+/**
+ * Whether no holding booking or blackout touches [from, to].
+ * @param {string} id
+ * @param {string} from
+ * @param {string} to
+ * @param {import('pg').ClientBase} [client]
+ */
+export function isVehicleFree(id, from, to, client) {
+  return catalogue.isVehicleFree(id, from, to, client);
 }

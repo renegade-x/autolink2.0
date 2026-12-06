@@ -84,6 +84,7 @@ export const cardSchema = z.object({
     .pipe(
       z
         .string()
+        .min(1, 'Enter the card number.')
         .regex(/^\d+$/, 'Card number must contain only digits.')
         .min(LIMITS.CARD_NUMBER_DIGITS.min, 'Card number is too short.')
         .max(LIMITS.CARD_NUMBER_DIGITS.max, 'Card number is too long.')

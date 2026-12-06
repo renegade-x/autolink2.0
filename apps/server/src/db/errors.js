@@ -11,12 +11,16 @@ export const PG_CODES = Object.freeze({
   CHECK_VIOLATION: '23514',
 });
 
+/** Shown for a booking clash, whether the service or the exclusion constraint finds it. */
+export const BOOKING_OVERLAP_MESSAGE =
+  'Those dates were just booked. Please choose different dates.';
+
 /** Friendlier messages for constraints users can actually hit. */
 const CONSTRAINT_ERRORS = Object.freeze({
   users_email_key: { code: 'DUPLICATE', message: 'An account with this email already exists.' },
   bookings_no_overlap: {
     code: 'BOOKING_OVERLAP',
-    message: 'Those dates were just booked. Please choose different dates.',
+    message: BOOKING_OVERLAP_MESSAGE,
   },
   availability_blocks_no_overlap: {
     code: 'BLACKOUT_OVERLAP',

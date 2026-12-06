@@ -70,6 +70,27 @@ export const routes = [
             lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
           },
           {
+            // Checkout and receipts: customers only; guests sign in and come back.
+            element: <RequireRole roles={[ROLES.CUSTOMER]} />,
+            children: [
+              {
+                path: 'book/:vehicleId',
+                lazy: page(() => import('./features/checkout/CheckoutPage.jsx'), 'CheckoutPage'),
+              },
+              {
+                path: 'bookings/:id/confirmation',
+                lazy: page(
+                  () => import('./features/checkout/ConfirmationPage.jsx'),
+                  'ConfirmationPage',
+                ),
+              },
+              {
+                path: 'bookings/:id/receipt',
+                lazy: page(() => import('./features/checkout/ReceiptPage.jsx'), 'ReceiptPage'),
+              },
+            ],
+          },
+          {
             element: <GuestOnly />,
             children: [
               {

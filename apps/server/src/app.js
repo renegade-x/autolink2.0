@@ -13,6 +13,7 @@ import { notFound } from './middleware/notFound.js';
 import { requestId } from './middleware/requestId.js';
 import { heicFrameHeaders, securityHeaders } from './middleware/security.js';
 import { authRouter } from './modules/auth/index.js';
+import { bookingsRouter } from './modules/bookings/index.js';
 import { dealershipsRouter } from './modules/dealerships/index.js';
 import { healthRouter } from './modules/health/index.js';
 import { usersRouter } from './modules/users/index.js';
@@ -32,6 +33,7 @@ function createApiRouter() {
   api.use(usersRouter);
   api.use(dealershipsRouter);
   api.use(vehiclesRouter);
+  api.use(bookingsRouter);
   api.use(notFound);
   return api;
 }
