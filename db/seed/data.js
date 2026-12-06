@@ -521,11 +521,21 @@ export const REVIEW_COMMENTS = {
   ],
 };
 
-export const DEALER_REPLIES = [
-  'Thank you for renting with us. See you on your next trip!',
-  'Thanks for the feedback. We have passed it on to the team.',
-  'Sorry about the wait at pickup. We have added a second handover slot.',
-];
+/** Replies by the review's overall rating, so a reply fits what the customer said. */
+export const DEALER_REPLIES = {
+  5: [
+    'Thank you for renting with us. See you on your next trip!',
+    'Glad the trip went well. Thanks for looking after the car.',
+  ],
+  4: [
+    'Thanks for the feedback. We have passed it on to the team.',
+    'Thank you! We are working on making pickup even quicker.',
+  ],
+  3: [
+    'Sorry about the wait at pickup. We have added a second handover slot.',
+    'Thanks for being honest. The car has been serviced since your trip.',
+  ],
+};
 
 export const DECLINE_REASONS = [
   'The car is booked for a wedding on these dates.',

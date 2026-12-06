@@ -114,6 +114,11 @@ export async function similar(req, res) {
   res.json(await catalogue.getSimilarVehicles(req.params.id));
 }
 
+/** GET /api/dealerships/:id/vehicles @type {import('express').RequestHandler} */
+export async function dealershipFleet(req, res) {
+  res.json(await catalogue.listDealershipVehicles(req.params.id));
+}
+
 /** GET /api/vehicles/compare?ids=a,b,c @type {import('express').RequestHandler} */
 export async function compare(req, res) {
   res.json(await catalogue.compareVehicles(req.query.ids));

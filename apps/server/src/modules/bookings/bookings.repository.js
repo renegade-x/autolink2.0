@@ -150,6 +150,7 @@ const toBookingRecord = (r) => ({
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   respondedAt: r.responded_at,
+  completedAt: r.completed_at,
   startOdometer: r.start_odometer,
   endOdometer: r.end_odometer,
   extraKmCharge: r.extra_km_charge,
@@ -207,7 +208,9 @@ export async function findBookingRecord(id, client) {
        d.area AS dealer_area, d.city AS dealer_city, d.phone AS dealer_phone,
        u.full_name, u.email, u.phone AS customer_phone,
        p.amount AS payment_amount, p.status AS payment_status, p.card_last4,
-       p.reference AS payment_reference
+       p.reference AS payment_reference,
+       (SELECT max(e.created_at) FROM booking_events e
+         WHERE e.booking_id = b.id AND e.to_status = 'completed') AS completed_at
      FROM bookings b
      JOIN vehicles v ON v.id = b.vehicle_id
      JOIN dealerships d ON d.id = b.dealership_id

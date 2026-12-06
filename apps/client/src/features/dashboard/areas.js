@@ -1,6 +1,6 @@
 /**
  * Empty-state copy for dashboard areas until their phases fill them in
- * (fleet, requests, bookings, notifications and profile have their own pages).
+ * (fleet, requests, bookings, reviews, notifications and profile have their own pages).
  * Keyed by route path segment ('' = overview).
  */
 export const DEALER_AREAS = Object.freeze({
@@ -18,11 +18,6 @@ export const DEALER_AREAS = Object.freeze({
     title: 'Earnings',
     emptyTitle: 'No earnings yet',
     emptyText: 'Completed trips add up here, month by month.',
-  },
-  reviews: {
-    title: 'Reviews',
-    emptyTitle: 'No reviews yet',
-    emptyText: 'Customer reviews of your cars appear here, ready for your reply.',
   },
 });
 

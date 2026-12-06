@@ -14,6 +14,7 @@ import { isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
 import { TripSummary } from '../checkout/TripSummary.jsx';
+import { BookingReview } from '../reviews/BookingReview.jsx';
 import { BookingActions } from './BookingActions.jsx';
 import { BookingFacts } from './BookingFacts.jsx';
 import { useBooking } from './useBookings.js';
@@ -49,6 +50,7 @@ function Body({ booking, viewer }) {
       <div className="flex flex-col gap-8 lg:col-span-2">
         <Header booking={booking} viewer={viewer} />
         <BookingActions booking={booking} actor={viewer} />
+        <BookingReview booking={booking} viewer={viewer} />
         <BookingFacts booking={booking} viewer={viewer} />
         <section className="flex flex-col gap-4" aria-labelledby="timeline-heading">
           <h2 id="timeline-heading" className="text-h2-sm font-bold">

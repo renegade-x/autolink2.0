@@ -6,6 +6,7 @@ import { isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
 import { FavouriteButton } from '../favourites/FavouriteButton.jsx';
+import { VehicleReviews } from '../reviews/VehicleReviews.jsx';
 import { CarGrid } from '../search/CarGrid.jsx';
 import { readSearch, searchToParams } from '../search/searchParams.js';
 import {
@@ -14,14 +15,7 @@ import {
   useVehicleAvailability,
 } from '../search/useCatalogue.js';
 import { BookingCard } from './BookingCard.jsx';
-import {
-  DealerCard,
-  DetailSection,
-  FeatureList,
-  RatingSummary,
-  RuleList,
-  SpecChips,
-} from './CarDetails.jsx';
+import { DealerCard, DetailSection, FeatureList, RuleList, SpecChips } from './CarDetails.jsx';
 import { Gallery } from './Gallery.jsx';
 import { MobileBookBar } from './MobileBookBar.jsx';
 
@@ -97,8 +91,8 @@ export function CarPage() {
               <DetailSection id="car-rules-title" title="Rules of the car">
                 <RuleList rules={vehicle.data.rules} />
               </DetailSection>
-              <DetailSection id="car-rating-title" title="Ratings">
-                <RatingSummary vehicle={vehicle.data} />
+              <DetailSection id="car-rating-title" title="Reviews">
+                <VehicleReviews vehicle={vehicle.data} />
               </DetailSection>
               <DetailSection id="car-dealer-title" title="Dealership">
                 <DealerCard dealership={vehicle.data.dealership} />

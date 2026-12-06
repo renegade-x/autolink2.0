@@ -29,4 +29,10 @@ export const queryKeys = Object.freeze({
   notificationList: (page, pageSize) => ['notifications', 'list', page, pageSize],
   unreadCount: ['notifications', 'unread'],
   dealerBookings: (params) => (params ? ['dealer', 'bookings', params] : ['dealer', 'bookings']),
+  /** Reviews (PRD 5.12): public lists per car and dealership, and the dealer's own. */
+  vehicleReviews: (id) => ['vehicles', id, 'reviews'],
+  publicDealership: (id) => ['dealerships', id],
+  dealershipFleet: (id) => ['dealerships', id, 'vehicles'],
+  dealershipReviews: (id) => ['dealerships', id, 'reviews'],
+  dealerReviews: (params) => (params ? ['dealer', 'reviews', params] : ['dealer', 'reviews']),
 });

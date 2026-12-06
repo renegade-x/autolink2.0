@@ -61,6 +61,36 @@ export async function findBookingContext(bookingId, client) {
 }
 
 /**
+ * Names and cars for review notifications.
+ * @param {string} reviewId
+ * @param {import('pg').ClientBase} client
+ */
+export async function findReviewContext(reviewId, client) {
+  const { rows } = await query(
+    `SELECT r.booking_id, r.rating, r.customer_id, u.full_name, d.user_id AS dealer_user_id,
+       d.business_name, v.make, v.model, v.variant, v.year
+     FROM reviews r
+     JOIN users u ON u.id = r.customer_id
+     JOIN dealerships d ON d.id = r.dealership_id
+     JOIN vehicles v ON v.id = r.vehicle_id
+     WHERE r.id = $1`,
+    [reviewId],
+    client,
+  );
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    bookingId: r.booking_id,
+    rating: r.rating,
+    customerId: r.customer_id,
+    customerName: r.full_name,
+    dealerUserId: r.dealer_user_id,
+    dealer: r.business_name,
+    vehicle: { make: r.make, model: r.model, variant: r.variant, year: r.year },
+  };
+}
+
+/**
  * One page of a user's notifications, newest first, with the total and unread count.
  * @param {string} userId
  * @param {{ page: number, pageSize: number }} paging

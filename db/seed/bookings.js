@@ -145,7 +145,7 @@ function maybeReview(ctx, ref, customer) {
     communication: aspect(),
     value: aspect(),
     comment: rng.chance(0.85) ? rng.pick(REVIEW_COMMENTS[rating]) : null,
-    dealer_reply: replied ? rng.pick(DEALER_REPLIES) : null,
+    dealer_reply: replied ? rng.pick(DEALER_REPLIES[rating]) : null,
     replied_at: replied ? plus(createdAt, 26 * HOUR) : null,
     created_at: createdAt,
     updated_at: replied ? plus(createdAt, 26 * HOUR) : createdAt,

@@ -119,6 +119,16 @@ export async function getVehicleCards(ids) {
 }
 
 /**
+ * GET /dealerships/:id/vehicles: the dealership's live fleet as cards.
+ * @param {string} dealershipId
+ */
+export async function listDealershipVehicles(dealershipId) {
+  await getPublicDealership(dealershipId);
+  const cards = await catalogue.findLiveVehiclesByDealership(dealershipId);
+  return { items: cards.map((card) => toCardView(card)) };
+}
+
+/**
  * GET /vehicles/compare: the picked cars side by side, in the order given, with
  * their features and rules. Cars no longer listed come back in `missing`, so a
  * shared link still opens.

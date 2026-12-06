@@ -22,6 +22,7 @@ import { conflict, forbidden, notFound } from '../../lib/AppError.js';
 import { events } from '../../lib/events.js';
 import { randomCode } from '../../lib/randomCode.js';
 import { getStorage } from '../../lib/storage.js';
+import { getBookingReview } from '../reviews/index.js';
 import { assertDriverChoice, isVehicleFree, lockVehicle } from '../vehicles/index.js';
 import * as repo from './bookings.repository.js';
 
@@ -203,13 +204,17 @@ async function loadForUser(user, bookingId, { customerOnly = false } = {}) {
 }
 
 /**
- * GET /bookings/:id: the booking with its status history.
+ * GET /bookings/:id: the booking with its status history and its review (if any).
  * @param {{ id: string, role: string }} user
  * @param {string} bookingId
  */
 export async function getBooking(user, bookingId) {
   const record = await loadForUser(user, bookingId);
-  return { ...toBookingView(record), events: await repo.findBookingEvents(bookingId) };
+  const [history, review] = await Promise.all([
+    repo.findBookingEvents(bookingId),
+    getBookingReview(bookingId),
+  ]);
+  return { ...toBookingView(record), events: history, review };
 }
 
 /**

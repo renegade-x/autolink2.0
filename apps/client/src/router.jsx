@@ -70,6 +70,10 @@ export const routes = [
             lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
           },
           {
+            path: 'dealers/:id',
+            lazy: page(() => import('./features/dealers/DealerPage.jsx'), 'DealerPage'),
+          },
+          {
             path: 'compare',
             lazy: page(() => import('./features/compare/ComparePage.jsx'), 'ComparePage'),
           },
@@ -195,6 +199,13 @@ export const routes = [
                     lazy: page(
                       () => import('./features/bookings/BookingPages.jsx'),
                       'DealerBookingPage',
+                    ),
+                  },
+                  {
+                    path: 'reviews',
+                    lazy: page(
+                      () => import('./features/reviews/DealerReviewsPage.jsx'),
+                      'DealerReviewsPage',
                     ),
                   },
                   {

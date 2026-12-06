@@ -8,9 +8,11 @@ import {
   RULE_LABELS,
   TRANSMISSION_LABELS,
 } from '@autolink/shared';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
+import { Link } from 'react-router';
 
-import { DealerLine, RatingBars } from '../../components/ui/index.js';
+import { DealerLine } from '../../components/ui/index.js';
+import { cn } from '../../lib/cn.js';
 
 /** A titled block in the left column of the car page. */
 export function DetailSection({ id, title, children }) {
@@ -90,31 +92,15 @@ export function RuleList({ rules }) {
   );
 }
 
-/** Average, count and the four aspects; the reviews list comes in Phase 13. */
-export function RatingSummary({ vehicle }) {
-  if (!vehicle.reviewCount) {
-    return <p className="text-sm text-fg-muted">No reviews yet. Be the first to rent this car.</p>;
-  }
-  return (
-    <div className="flex flex-col gap-6" data-testid="car-rating">
-      <p className="flex items-center gap-3">
-        <span className="font-wide text-h2 font-bold tabular">{vehicle.avgRating.toFixed(1)}</span>
-        <span className="text-sm text-fg-muted">
-          out of 5, from {vehicle.reviewCount} {vehicle.reviewCount === 1 ? 'review' : 'reviews'}
-        </span>
-      </p>
-      {vehicle.ratingBreakdown && <RatingBars breakdown={vehicle.ratingBreakdown} />}
-    </div>
-  );
-}
-
 /** "2 h", "45 min" for the average response time. */
 const responseTime = (minutes) =>
   minutes >= 60 ? `${Math.round(minutes / 60)} h` : `${minutes} min`;
 
-/** Dealership with full address and trust numbers (PRD 5.2, 5.6). */
-export function DealerCard({ dealership }) {
-  const { stats } = dealership;
+/**
+ * Trust numbers (PRD 5.2): trips, response rate and time, member since.
+ * @param {{ stats: Record<string, any> | null, className?: string }} props
+ */
+export function TrustFacts({ stats, className }) {
   const facts = [
     stats?.tripsCompleted !== undefined && ['Trips completed', String(stats.tripsCompleted)],
     stats?.responseRatePct !== null &&
@@ -122,6 +108,21 @@ export function DealerCard({ dealership }) {
     stats?.avgResponseMinutes && ['Usually replies in', responseTime(stats.avgResponseMinutes)],
     stats?.memberSince && ['On AutoLink since', formatDate(stats.memberSince, 'long')],
   ].filter(Boolean);
+  if (facts.length === 0) return null;
+  return (
+    <dl className={cn('grid grid-cols-2 gap-4 text-sm', className)} data-testid="trust-facts">
+      {facts.map(([label, value]) => (
+        <div key={label} className="flex flex-col gap-1">
+          <dt className="text-meta text-fg-muted">{label}</dt>
+          <dd className="font-semibold tabular">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Dealership with full address, phone and trust numbers (PRD 5.2, 5.6). */
+export function DealerCard({ dealership }) {
   return (
     <div
       className="flex flex-col gap-5 rounded-md border border-hairline bg-surface-1 p-6"
@@ -135,18 +136,26 @@ export function DealerCard({ dealership }) {
       />
       <address className="flex flex-col gap-1 text-sm not-italic text-fg-muted">
         <span>{dealership.addressLine}</span>
+        {dealership.phone && (
+          <a
+            href={`tel:${dealership.phone}`}
+            className="font-semibold text-fg hover:underline"
+            data-testid="car-dealer-phone"
+          >
+            {dealership.phone}
+          </a>
+        )}
         {dealership.openingHours && <span>Open {dealership.openingHours}</span>}
       </address>
-      {facts.length > 0 && (
-        <dl className="grid grid-cols-2 gap-4 border-t border-hairline pt-5 text-sm">
-          {facts.map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1">
-              <dt className="text-meta text-fg-muted">{label}</dt>
-              <dd className="font-semibold tabular">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <TrustFacts stats={dealership.stats} className="border-t border-hairline pt-5" />
+      <Link
+        to={`/dealers/${dealership.id}`}
+        className="inline-flex min-h-touch items-center gap-2 self-start text-sm font-semibold text-accent-fg hover:underline"
+        data-testid="car-dealer-link"
+      >
+        See the dealership and its cars
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
     </div>
   );
 }

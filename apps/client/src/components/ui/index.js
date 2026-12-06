@@ -18,6 +18,7 @@ export { Pagination, pageWindow } from './Pagination.jsx';
 export { Popover } from './Popover.jsx';
 export { PriceBreakdown } from './PriceBreakdown.jsx';
 export { RatingBars } from './RatingBars.jsx';
+export { RatingInput } from './RatingInput.jsx';
 export { RatingStars } from './RatingStars.jsx';
 export { SegmentedControl } from './SegmentedControl.jsx';
 export { Select } from './Select.jsx';

@@ -1,11 +1,6 @@
-import { cn } from '../../lib/cn.js';
+import { REVIEW_ASPECTS } from '@autolink/shared';
 
-const ASPECTS = [
-  ['cleanliness', 'Cleanliness'],
-  ['condition', 'Condition'],
-  ['communication', 'Communication'],
-  ['value', 'Value'],
-];
+import { cn } from '../../lib/cn.js';
 
 /**
  * The four aspect averages as bars, value right-aligned (DESIGN_SYSTEM 7).
@@ -14,7 +9,7 @@ const ASPECTS = [
 export function RatingBars({ breakdown, className }) {
   return (
     <dl className={cn('grid gap-3 sm:grid-cols-2', className)} data-testid="rating-bars">
-      {ASPECTS.map(([key, label]) => (
+      {REVIEW_ASPECTS.map(({ key, label }) => (
         <div key={key} className="flex flex-col gap-1">
           <div className="flex justify-between text-sm">
             <dt className="text-fg-muted">{label}</dt>

@@ -45,6 +45,7 @@ vehiclesRouter.get(
   controller.availability,
 );
 vehiclesRouter.get('/vehicles/:id/similar', byId, controller.similar);
+vehiclesRouter.get('/dealerships/:id/vehicles', byId, controller.dealershipFleet);
 vehiclesRouter.post('/quotes', validate({ body: quoteRequestSchema }), controller.quoteTrip);
 
 vehiclesRouter.get(

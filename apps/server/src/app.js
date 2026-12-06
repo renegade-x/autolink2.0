@@ -18,6 +18,7 @@ import { dealershipsRouter } from './modules/dealerships/index.js';
 import { favouritesRouter } from './modules/favourites/index.js';
 import { healthRouter } from './modules/health/index.js';
 import { notificationsRouter, registerNotifications } from './modules/notifications/index.js';
+import { reviewsRouter } from './modules/reviews/index.js';
 import { usersRouter } from './modules/users/index.js';
 import { vehiclesRouter } from './modules/vehicles/index.js';
 
@@ -38,6 +39,7 @@ function createApiRouter() {
   api.use(bookingsRouter);
   api.use(favouritesRouter);
   api.use(notificationsRouter);
+  api.use(reviewsRouter);
   api.use(notFound);
   return api;
 }

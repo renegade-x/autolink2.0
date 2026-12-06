@@ -230,6 +230,24 @@ export async function findLiveVehiclesByIds(ids, client) {
 }
 
 /**
+ * A dealership's live cars, newest first (public dealership page).
+ * @param {string} dealershipId
+ */
+export async function findLiveVehiclesByDealership(dealershipId, client) {
+  const { rows } = await query(
+    `WITH ${LIVE_CARS}
+     SELECT ${cardColumns('$2')}
+     FROM live c
+     ${CARD_JOINS}
+     WHERE c.dealership_id = $1
+     ORDER BY c.created_at DESC, c.id`,
+    [dealershipId, BOOKING_RULES.GREAT_DEAL_BELOW_AVG_PCT],
+    client,
+  );
+  return rows.map(toCard);
+}
+
+/**
  * The car's rating per aspect (vehicle_rating_stats), or null without reviews.
  * @param {string} vehicleId
  */
