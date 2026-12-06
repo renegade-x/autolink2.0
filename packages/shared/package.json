@@ -4,6 +4,7 @@
   "private": true,
   "description": "Rules shared by client and server: schemas, pricing, booking status machine, constants, formatters",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.js"
   },

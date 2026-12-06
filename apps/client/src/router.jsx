@@ -1,0 +1,105 @@
+/**
+ * Route table (ARCHITECTURE 10). Every page is code-split with the route `lazy`
+ * loader; shells and guards load with the app. Later phases add their routes here.
+ */
+import { ROLES } from '@autolink/shared';
+import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router';
+
+import { AdminShell } from './components/layout/AdminShell.jsx';
+import { AppShell } from './components/layout/AppShell.jsx';
+import { DealerShell } from './components/layout/DealerShell.jsx';
+import { PageSkeleton } from './components/layout/PageSkeleton.jsx';
+import { GuestOnly, RequireRole } from './features/auth/guards.jsx';
+import { ADMIN_AREAS, DEALER_AREAS } from './features/dashboard/areas.js';
+import { ErrorPage } from './pages/ErrorPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
+
+function Root() {
+  return (
+    <>
+      <ScrollRestoration />
+      <Outlet />
+    </>
+  );
+}
+
+/** Loads a named export as the route's component. */
+const page = (load, name) => async () => ({ Component: (await load())[name] });
+
+/** Dashboard areas share one lazily loaded page with per-area copy. */
+function areaRoutes(areas, eyebrow, testPrefix) {
+  return Object.entries(areas).map(([segment, copy]) => ({
+    ...(segment ? { path: segment } : { index: true }),
+    lazy: async () => {
+      const { AreaPage } = await import('./features/dashboard/AreaPage.jsx');
+      return {
+        Component: () => (
+          <AreaPage {...copy} eyebrow={eyebrow} testId={`${testPrefix}-${segment || 'overview'}`} />
+        ),
+      };
+    },
+  }));
+}
+
+const devRoutes = import.meta.env.DEV
+  ? [
+      {
+        path: 'dev/components',
+        lazy: page(() => import('./pages/DevComponentsPage.jsx'), 'DevComponentsPage'),
+      },
+    ]
+  : [];
+
+export const routes = [
+  {
+    element: <Root />,
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <PageSkeleton />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, lazy: page(() => import('./features/home/HomePage.jsx'), 'HomePage') },
+          {
+            element: <GuestOnly />,
+            children: [
+              {
+                path: 'login',
+                lazy: page(() => import('./features/auth/LoginPage.jsx'), 'LoginPage'),
+              },
+              {
+                path: 'signup',
+                lazy: page(() => import('./features/auth/SignupPage.jsx'), 'SignupPage'),
+              },
+            ],
+          },
+          ...devRoutes,
+          // Static: ErrorPage also renders it, so it is in the main bundle anyway.
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        path: 'dealer',
+        element: <RequireRole roles={[ROLES.DEALER]} frame={AppShell} />,
+        children: [
+          {
+            element: <DealerShell />,
+            children: areaRoutes(DEALER_AREAS, 'Dealer dashboard', 'dealer-area'),
+          },
+        ],
+      },
+      {
+        path: 'admin',
+        element: <RequireRole roles={[ROLES.ADMIN]} frame={AppShell} />,
+        children: [
+          {
+            element: <AdminShell />,
+            children: areaRoutes(ADMIN_AREAS, 'Admin panel', 'admin-area'),
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const createRouter = () => createBrowserRouter(routes);

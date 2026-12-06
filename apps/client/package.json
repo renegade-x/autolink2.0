@@ -12,10 +12,22 @@
   },
   "dependencies": {
     "@autolink/shared": "^2.0.0",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@hookform/resolvers": "^7.0.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.5",
+    "lucide-react": "^1.88.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-router": "^8.5.3",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.0.1",
     "vite": "^8.4.1"

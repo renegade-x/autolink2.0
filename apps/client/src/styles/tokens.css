@@ -1,0 +1,226 @@
+/*
+ * Design tokens (DESIGN_SYSTEM.md 11). Every colour, font, radius and timing in
+ * the app comes from here. Nero (dark) is the default; Ivory (light) follows the
+ * system unless the user picks a theme (data-theme on <html>, set by theme-init.js).
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/manrope';
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0e0e10;
+  --color-surface-1: #17171a;
+  --color-surface-2: #202024;
+  --color-surface-3: #2a2a2f;
+  --color-hairline: #2e2e33;
+  --color-text: #f5f3ee;
+  --color-text-muted: #a3a3ad;
+  --color-text-subtle: #7a7a84;
+  --color-accent: #d9b26a;
+  --color-on-accent: #0e0e10;
+  --color-accent-text: #d9b26a;
+  --color-rosso: #c8102e;
+  --color-on-rosso: #ffffff;
+  --color-success: #3dd68c;
+  --color-warning: #f2b84b;
+  --color-danger: #ff6369;
+  --color-info: #7fb2ff;
+  --color-scrim: rgba(14, 14, 16, 0.88);
+  --color-focus: #d9b26a;
+  --color-chart-previous: #3a3a40;
+}
+
+/* Z-index scale (DESIGN_SYSTEM 4); use as z-(--z-overlay). */
+:root {
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 40;
+  --z-toast: 50;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f7f5f0;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #efece5;
+  --color-surface-3: #e6e2d9;
+  --color-hairline: #dedad1;
+  --color-text: #16161a;
+  --color-text-muted: #5e5e66;
+  --color-text-subtle: #6e6e76;
+  --color-accent: #16161a;
+  --color-on-accent: #f7f5f0;
+  --color-accent-text: #8c6a2a;
+  --color-success: #1e7d4f;
+  --color-warning: #8a5a00;
+  --color-danger: #b42318;
+  --color-info: #1f5fbf;
+  --color-scrim: rgba(14, 14, 16, 0.72);
+  --color-focus: #16161a;
+  --color-chart-previous: #cfcac0;
+}
+
+/*
+ * Tailwind names. "fg" instead of "text" avoids classes like text-text.
+ * Spacing uses Tailwind's 4 px scale, which covers the design system's steps.
+ */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface-1: var(--color-surface-1);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
+  --color-hairline: var(--color-hairline);
+  --color-fg: var(--color-text);
+  --color-fg-muted: var(--color-text-muted);
+  --color-fg-subtle: var(--color-text-subtle);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-accent-fg: var(--color-accent-text);
+  --color-rosso: var(--color-rosso);
+  --color-on-rosso: var(--color-on-rosso);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-info: var(--color-info);
+  --color-scrim: var(--color-scrim);
+  --color-focus: var(--color-focus);
+  --color-chart-previous: var(--color-chart-previous);
+
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}
+
+/* Sizes the design system names that Tailwind has no step for. */
+@theme {
+  --text-display: 4rem;
+  --text-display--line-height: 1.02;
+  --text-display-sm: 2.5rem;
+  --text-display-sm--line-height: 1.05;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.05;
+  --text-h1-sm: 2rem;
+  --text-h1-sm--line-height: 1.1;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.15;
+  --text-h2-sm: 1.375rem;
+  --text-h2-sm--line-height: 1.2;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  /* The oversized 404 numeral behind the outline car. */
+  --text-numeral: clamp(6rem, 22vw, 14rem);
+  --text-numeral--line-height: 1;
+
+  --tracking-display: 0.04em;
+  --tracking-label: 0.08em;
+
+  --spacing-touch: 2.75rem; /* 44 px minimum target */
+  --spacing-control: 3rem; /* 48 px inputs and md buttons */
+  --spacing-control-sm: 2.5rem; /* 40 px sm buttons */
+  --spacing-sidebar: 16rem;
+  --container-content: 80rem; /* 1280 px */
+  --container-auth: 27.5rem; /* 440 px auth panel */
+  --container-prose: 70ch;
+
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-out-soft);
+  --animate-sheet-up: sheet-up var(--duration-slow) var(--ease-out-soft);
+
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  /* DESIGN_SYSTEM 10: a 2 px focus outline with a 2 px offset, everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+@utility font-wide {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+}
+
+/* Headings and eyebrows: uppercase only through CSS (DESIGN_SYSTEM 9). */
+@utility heading {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-display);
+}
+
+@utility eyebrow {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep toasts clear of the mobile bottom nav while it is shown (below lg). */
+@media (width < 64rem) {
+  body:has([data-bottom-nav]) [data-toast-region] {
+    bottom: --spacing(20);
+  }
+}
+
+/* Reduced motion: no transforms or pulses, only fades (DESIGN_SYSTEM 5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+}
