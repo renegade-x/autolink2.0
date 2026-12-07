@@ -12,7 +12,7 @@ import { runScript, say } from '../../scripts/lib/cli.js';
 import { buildBookings } from './bookings.js';
 import { DEMO_PASSWORDS } from './data.js';
 import { buildDefaultRules, buildFeatures, buildFleet, buildPeople } from './fleet.js';
-import { writePlaceholderImages } from './images.js';
+import { writeSeedImages } from './images.js';
 import { insertRows } from './insert.js';
 import { buildNotifications } from './notifications.js';
 import { createRandom } from './random.js';
@@ -126,12 +126,13 @@ export async function seed({ databaseUrl, uploadDir, now = new Date(), env = pro
     await client.end();
   }
 
-  await writePlaceholderImages(
+  const modelKeyByVehicle = new Map(data.fleet.vehicles.map((v) => [v.id, v.modelKey]));
+  await writeSeedImages(
     uploadDir,
     data.fleet.images.map((image) => ({
       vehicleId: image.vehicle_id,
       id: image.id,
-      variant: image.position + image.vehicle_id.charCodeAt(0),
+      modelKey: modelKeyByVehicle.get(image.vehicle_id),
     })),
   );
 

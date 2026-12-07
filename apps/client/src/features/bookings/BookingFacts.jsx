@@ -31,6 +31,7 @@ function Contact({ booking, viewer }) {
           <a
             className="font-semibold text-accent-fg tabular underline-offset-4 hover:underline"
             href={`tel:${phone}`}
+            data-testid="booking-contact-phone"
           >
             {phone}
           </a>
@@ -38,6 +39,7 @@ function Contact({ booking, viewer }) {
         <a
           className="font-semibold text-accent-fg underline-offset-4 hover:underline"
           href={`mailto:${email}`}
+          data-testid="booking-contact-email"
         >
           {email}
         </a>
@@ -53,6 +55,7 @@ function Contact({ booking, viewer }) {
         <a
           className="font-semibold text-accent-fg tabular underline-offset-4 hover:underline"
           href={`tel:${phone}`}
+          data-testid="booking-contact-phone"
         >
           {phone}
         </a>

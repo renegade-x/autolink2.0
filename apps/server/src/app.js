@@ -65,6 +65,8 @@ function serveClient(app, distDir) {
       },
     }),
   );
+  // An old page asking for a chunk from an earlier build gets a 404, not HTML.
+  app.use('/assets', notFound);
   app.get('/{*path}', (req, res, next) => {
     if (!req.accepts('html')) return next();
     res.set('Cache-Control', 'no-cache').sendFile(path.join(distDir, 'index.html'));
@@ -94,9 +96,11 @@ export function createApp({ env = getEnv(), clientDist = CLIENT_DIST } = {}) {
 
   app.use('/api', createApiRouter());
   // Upload keys are unique per processed file and never reused, so they can be cached forever.
+  // A missing file is a 404; it must never fall through to the client page.
   app.use(
     '/uploads',
     express.static(env.UPLOAD_DIR, { index: false, immutable: true, maxAge: ONE_YEAR }),
+    notFound,
   );
 
   if (env.isProduction && existsSync(clientDist)) serveClient(app, clientDist);

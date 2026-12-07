@@ -66,7 +66,11 @@ function Profile({ dealership }) {
           <span>
             {dealership.area}, {dealership.city}
           </span>
-          <a href={`tel:${dealership.phone}`} className="font-semibold text-fg hover:underline">
+          <a
+            href={`tel:${dealership.phone}`}
+            className="font-semibold text-fg hover:underline"
+            data-testid="dealer-phone"
+          >
             {dealership.phone}
           </a>
           {dealership.openingHours && <span>Open {dealership.openingHours}</span>}

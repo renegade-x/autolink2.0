@@ -10,14 +10,13 @@ export function RatingBars({ breakdown, className }) {
   return (
     <dl className={cn('grid gap-3 sm:grid-cols-2', className)} data-testid="rating-bars">
       {REVIEW_ASPECTS.map(({ key, label }) => (
-        <div key={key} className="flex flex-col gap-1">
-          <div className="flex justify-between text-sm">
-            <dt className="text-fg-muted">{label}</dt>
-            <dd className="font-semibold tabular">{breakdown[key].toFixed(1)}</dd>
-          </div>
-          <div className="h-1 overflow-hidden rounded-sm bg-surface-3" aria-hidden="true">
+        // dt and dd sit directly in the item div, as a description list requires.
+        <div key={key} className="flex flex-wrap items-baseline justify-between gap-y-1 text-sm">
+          <dt className="text-fg-muted">{label}</dt>
+          <dd className="font-semibold tabular">{breakdown[key].toFixed(1)}</dd>
+          <dd className="h-1 w-full overflow-hidden rounded-sm bg-surface-3" aria-hidden="true">
             <div className="h-full bg-accent" style={{ width: `${(breakdown[key] / 5) * 100}%` }} />
-          </div>
+          </dd>
         </div>
       ))}
     </dl>

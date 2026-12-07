@@ -8,6 +8,7 @@ import { useCallback, useMemo } from 'react';
 import { api } from '../../lib/api.js';
 import { queryKeys } from '../../lib/queryKeys.js';
 import { useDebouncedValue } from '../../lib/useDebouncedValue.js';
+import { vehicleQuery } from '../car/vehicleQuery.js';
 import { searchToParams } from './searchParams.js';
 
 const QUOTE_DEBOUNCE_MS = 300;
@@ -21,11 +22,6 @@ export function useVehicleSearch(state) {
     placeholderData: keepPreviousData,
   });
 }
-
-const vehicleQuery = (id) => ({
-  queryKey: queryKeys.publicVehicle(id),
-  queryFn: async ({ signal }) => (await api.get(`/vehicles/${id}`, { signal })).vehicle,
-});
 
 /** @param {string} id */
 export function usePublicVehicle(id) {

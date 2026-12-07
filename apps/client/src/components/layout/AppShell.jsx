@@ -12,6 +12,7 @@ export function AppShell({ children }) {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
+        data-testid="skip-to-content"
         className="sr-only z-(--z-toast) rounded-sm bg-accent px-4 py-3 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content

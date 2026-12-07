@@ -39,7 +39,7 @@ export function NotificationItem({ notification, onOpen, compact = false }) {
           <span className={cn('text-sm text-fg-muted', compact && 'line-clamp-2')}>
             {notification.body}
           </span>
-          <time className="text-meta text-fg-subtle" dateTime={notification.createdAt}>
+          <time className="text-meta text-fg-muted" dateTime={notification.createdAt}>
             {formatDateTime(notification.createdAt)}
           </time>
         </span>

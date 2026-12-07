@@ -12,6 +12,12 @@ const WIDE = '(min-width: 40rem)';
  * in on open and back to the anchor on close.
  */
 function usePopoverBehaviour(open, onClose, panelRef, anchorRef) {
+  // Callers often pass an inline onClose. Read it through a ref so a re-render while
+  // open does not re-run the effect, which would pull focus back to the first button.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
   useEffect(() => {
     if (!open) return undefined;
     const anchor = anchorRef.current;
@@ -20,11 +26,11 @@ function usePopoverBehaviour(open, onClose, panelRef, anchorRef) {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
     };
     const onPointerDown = (event) => {
-      if (!panel.contains(event.target) && !anchor?.contains(event.target)) onClose();
+      if (!panel.contains(event.target) && !anchor?.contains(event.target)) onCloseRef.current();
     };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown);
@@ -33,7 +39,7 @@ function usePopoverBehaviour(open, onClose, panelRef, anchorRef) {
       document.removeEventListener('pointerdown', onPointerDown);
       anchor?.focus();
     };
-  }, [open, onClose, panelRef, anchorRef]);
+  }, [open, panelRef, anchorRef]);
 }
 
 /** @param {Record<string, any>} props */

@@ -5,7 +5,7 @@
 import path from 'node:path';
 
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { REPO_ROOT } from '../../src/config/env.js';
 
@@ -18,6 +18,10 @@ async function boundaryErrors(code, file) {
 }
 
 describe('module boundaries', () => {
+  // The first lint loads the config and plugins, which can pass the default 5 s test
+  // timeout when the whole suite runs at once (bug B11); pay that cost here instead.
+  beforeAll(() => boundaryErrors('export {};', 'app.js'), 60_000);
+
   it.each([
     ["import { x } from '../health/health.repository.js';", 'modules/bookings/bookings.service.js'],
     ["import { x } from '../health/health.service.js';", 'modules/bookings/bookings.service.js'],

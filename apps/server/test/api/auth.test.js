@@ -220,6 +220,7 @@ describe('POST /api/auth/login', () => {
     expect(parseSetCookie(res, SESSION_COOKIE)).toBeNull();
   });
 
+  // Eleven cost-12 bcrypt checks take ~5.5 s on the dev machine, past the 5 s default.
   it('429 after 10 attempts from one IP within 15 minutes; other IPs unaffected', async () => {
     const attacker = agentFor(app);
     for (let i = 0; i < 10; i += 1) {
@@ -242,7 +243,7 @@ describe('POST /api/auth/login', () => {
       .post('/api/auth/login')
       .send({ email: 'x@mail.test', password: 'Wrong12345' })
       .expect(401);
-  });
+  }, 20_000);
 });
 
 describe('session lifecycle', () => {

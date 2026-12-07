@@ -50,9 +50,11 @@ function Price({ car, testId }) {
  * `onPrefetch` runs on hover and focus so the car page opens fast.
  * `topRight` (on the photo) and `footer` (under the dealer line) hold controls such
  * as the heart and the compare tick; they sit above the card link.
+ * `priority` loads the photo at once and first, for the card that is likely the
+ * largest thing on screen (first result); other photos load lazily.
  * @param {{ car: Record<string, any>, to: string, onPrefetch?: () => void,
  *   headingLevel?: 'h2' | 'h3', className?: string, topRight?: import('react').ReactNode,
- *   footer?: import('react').ReactNode }} props
+ *   footer?: import('react').ReactNode, priority?: boolean }} props
  */
 export function CarCard({
   car,
@@ -62,6 +64,7 @@ export function CarCard({
   className,
   topRight,
   footer,
+  priority = false,
 }) {
   const title = vehicleTitle(car);
   const testId = `car-card-${car.id}`;
@@ -88,7 +91,8 @@ export function CarCard({
             srcSet={srcSet(car.cover.urls)}
             sizes={PHOTO_SIZES.card}
             alt=""
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
             className="size-full object-cover transition-transform duration-(--duration-base) ease-(--ease-out-soft) motion-safe:group-hover:scale-103"
           />
         )}

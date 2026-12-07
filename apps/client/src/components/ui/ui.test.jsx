@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { useRef, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithApp } from '../../test/render.jsx';
-import { Button, Input, Modal, Pagination, pageWindow, Tabs } from './index.js';
+import { Button, Input, Modal, Pagination, pageWindow, Popover, Tabs } from './index.js';
 
 describe('Button', () => {
   it('while loading: disabled, busy, shows a spinner and ignores clicks', async () => {
@@ -180,5 +180,57 @@ describe('Pagination', () => {
       'page',
     );
     expect(screen.getByRole('button', { name: 'Previous page' })).toHaveProperty('disabled', true);
+  });
+});
+
+/** A popover whose parent re-renders while it is open, with a new inline onClose. */
+function BusyPopover() {
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+  const anchorRef = useRef(null);
+  return (
+    <>
+      <button ref={anchorRef} type="button" onClick={() => setOpen(true)} data-testid="anchor">
+        Open
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchorRef={anchorRef} title="Busy">
+        <button type="button" data-testid="first">
+          First
+        </button>
+        <button type="button" onClick={() => setCount(count + 1)} data-testid="bump">
+          Bumped {count}
+        </button>
+      </Popover>
+    </>
+  );
+}
+
+describe('Popover', () => {
+  // The floating panel is the wide-screen variant; phones get a Sheet (Dialog).
+  beforeEach(() => {
+    const real = window.matchMedia;
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      ...real(query),
+      matches: true,
+    }));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('moves focus in on open and keeps it when the parent re-renders', async () => {
+    render(<BusyPopover />);
+    await userEvent.click(screen.getByTestId('anchor'));
+    expect(document.activeElement).toBe(screen.getByTestId('first'));
+    await userEvent.click(screen.getByTestId('bump'));
+    expect(screen.getByTestId('bump').textContent).toBe('Bumped 1');
+    expect(document.activeElement).toBe(screen.getByTestId('bump'));
+  });
+
+  it('closes on Escape and returns focus to the anchor', async () => {
+    render(<BusyPopover />);
+    await userEvent.click(screen.getByTestId('anchor'));
+    await userEvent.click(screen.getByTestId('bump'));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByTestId('bump')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('anchor'));
   });
 });

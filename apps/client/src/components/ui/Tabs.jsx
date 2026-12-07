@@ -59,7 +59,7 @@ export function Tabs({ label, tabs, value, onChange, children, testIdPrefix = 't
               data-testid={`${testIdPrefix}-${tab.id}`}
               onClick={() => onChange(tab.id)}
               className={cn(
-                '-mb-px flex min-h-touch items-center gap-2 border-b-2 text-sm font-semibold whitespace-nowrap',
+                '-mb-px flex min-h-touch min-w-touch items-center justify-center gap-2 border-b-2 text-sm font-semibold whitespace-nowrap',
                 'transition-colors duration-(--duration-fast)',
                 selected
                   ? 'border-accent text-accent-fg'
@@ -80,6 +80,7 @@ export function Tabs({ label, tabs, value, onChange, children, testIdPrefix = 't
           id={panelId}
           aria-labelledby={tabId(value)}
           tabIndex={0}
+          data-testid={`${testIdPrefix}-panel`}
           className="pt-6"
         >
           {children}

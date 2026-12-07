@@ -12,7 +12,7 @@ import { ThemeProvider } from './lib/theme.jsx';
 import { createRouter } from './router.jsx';
 
 const queryClient = createQueryClient();
-const router = createRouter();
+const router = createRouter(queryClient);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

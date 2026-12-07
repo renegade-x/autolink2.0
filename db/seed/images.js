@@ -1,6 +1,7 @@
 /**
- * Placeholder car photos for the demo: an outline car on a dark backdrop, rendered
- * once per variant with sharp and written to every image key that uses it.
+ * Demo car photos: one real photo per model in `db/seed/photos/<model key>.webp`
+ * (sources and licences in `photos/CREDITS.md`), resized once per model and written to
+ * every image key that uses it.
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -11,43 +12,23 @@ import { IMAGE_WIDTHS } from '@autolink/shared';
 
 export const PHOTO_SIZE = Object.freeze({ width: 1600, height: 1200 });
 
-// Seed-only artwork colours, taken from the Nero palette in the design system.
-const VARIANTS = [
-  { bg: '#17171A', stroke: '#D9B26A' },
-  { bg: '#202024', stroke: '#D9B26A' },
-  { bg: '#2A2A2F', stroke: '#F5F3EE' },
-  { bg: '#17171A', stroke: '#A3A3AD' },
-  { bg: '#202024', stroke: '#F5F3EE' },
-  { bg: '#2A2A2F', stroke: '#D9B26A' },
-];
+const PHOTOS_DIR = path.join(import.meta.dirname, 'photos');
 
-/** @param {{ bg: string, stroke: string }} variant */
-function carSvg({ bg, stroke }) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PHOTO_SIZE.width}" height="${PHOTO_SIZE.height}" viewBox="0 0 1600 1200">
-  <rect width="1600" height="1200" fill="${bg}"/>
-  <line x1="200" y1="860" x2="1400" y2="860" stroke="${stroke}" stroke-opacity="0.25" stroke-width="6"/>
-  <g fill="none" stroke="${stroke}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M330 780 L355 660 Q372 610 440 598 L610 570 L755 458 Q790 430 850 430 L1080 430 Q1140 430 1180 470 L1290 578 L1385 600 Q1445 615 1455 670 L1465 780 Z"/>
-    <path d="M640 575 L775 472 L955 472 L955 575 Z"/>
-    <path d="M995 472 L1105 472 L1205 575 L995 575 Z"/>
-    <circle cx="525" cy="790" r="88"/>
-    <circle cx="1225" cy="790" r="88"/>
-  </g>
-</svg>`;
-}
+// Lower than uploads (80): demo photos are the LCP image on results and car pages, and
+// quality 70 with effort 6 saves about a quarter of the bytes with no visible loss.
+const SEED_WEBP = Object.freeze({ quality: 70, effort: 6, smartSubsample: true });
 
-/** @returns {Promise<Map<number, Buffer>[]>} per variant, WebP buffers by width */
-async function renderVariants() {
-  return Promise.all(
-    VARIANTS.map(async (variant) => {
-      const svg = Buffer.from(carSvg(variant));
-      const byWidth = new Map();
-      for (const width of IMAGE_WIDTHS) {
-        byWidth.set(width, await sharp(svg).resize({ width }).webp({ quality: 80 }).toBuffer());
-      }
-      return byWidth;
-    }),
-  );
+/**
+ * @param {string} modelKey
+ * @returns {Promise<Map<number, Buffer>>} WebP buffers by width
+ */
+async function renderModel(modelKey) {
+  const source = path.join(PHOTOS_DIR, `${modelKey}.webp`);
+  const byWidth = new Map();
+  for (const width of IMAGE_WIDTHS) {
+    byWidth.set(width, await sharp(source).resize({ width }).webp(SEED_WEBP).toBuffer());
+  }
+  return byWidth;
 }
 
 /**
@@ -62,12 +43,16 @@ export const imageKey = (vehicleId, imageId, width) =>
 /**
  * Removes previous demo photos and writes new ones.
  * @param {string} uploadDir
- * @param {{ vehicleId: string, id: string, variant: number }[]} images
+ * @param {{ vehicleId: string, id: string, modelKey: string }[]} images
  */
-export async function writePlaceholderImages(uploadDir, images) {
+export async function writeSeedImages(uploadDir, images) {
   const vehiclesDir = path.resolve(uploadDir, 'vehicles');
   await rm(vehiclesDir, { recursive: true, force: true });
-  const rendered = await renderVariants();
+
+  const modelKeys = [...new Set(images.map((image) => image.modelKey))];
+  const rendered = new Map(
+    await Promise.all(modelKeys.map(async (key) => [key, await renderModel(key)])),
+  );
 
   const dirs = new Set(images.map((image) => path.join(vehiclesDir, image.vehicleId)));
   await Promise.all([...dirs].map((dir) => mkdir(dir, { recursive: true })));
@@ -77,7 +62,7 @@ export async function writePlaceholderImages(uploadDir, images) {
       IMAGE_WIDTHS.map((width) =>
         writeFile(
           path.resolve(uploadDir, imageKey(image.vehicleId, image.id, width)),
-          rendered[image.variant % rendered.length].get(width),
+          rendered.get(image.modelKey).get(width),
         ),
       ),
     ),

@@ -116,6 +116,7 @@ export function ResultsPage() {
         testId="results-grid"
         linkSearch={tripQuery}
         compare
+        priorityFirst
         empty={
           <EmptyState
             icon={SearchX}

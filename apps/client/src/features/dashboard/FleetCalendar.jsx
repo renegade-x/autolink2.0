@@ -134,9 +134,7 @@ function CarRow({ vehicle, bars, days, today, row, selection, drag, onOpenBlacko
           {vehicleTitle(vehicle)}
         </Link>
         {vehicle.status !== VEHICLE_STATUSES.ACTIVE && (
-          <span className="text-label text-fg-subtle">
-            {statusLabel(vehicle.status, 'vehicle')}
-          </span>
+          <span className="text-label text-fg-muted">{statusLabel(vehicle.status, 'vehicle')}</span>
         )}
       </span>
       {days.map((day, i) => {

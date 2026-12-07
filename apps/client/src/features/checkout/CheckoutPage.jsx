@@ -21,6 +21,7 @@ import {
 } from '../../components/ui/index.js';
 import { errorMessage, isApiError } from '../../lib/api.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
+import { useFocusOnChange } from '../../lib/useFocusOnChange.js';
 import { NotFoundPage } from '../../pages/NotFoundPage.jsx';
 import { tripWithDriver } from '../car/BookingCard.jsx';
 import { readSearch, searchToParams } from '../search/searchParams.js';
@@ -109,7 +110,11 @@ function NoTrip({ carPath }) {
       data-testid="checkout-no-trip"
       title="Pick your dates first"
       description="Choose pickup and return dates on the car page, then book."
-      action={<Button to={carPath}>Back to the car</Button>}
+      action={
+        <Button to={carPath} data-testid="checkout-back-to-car">
+          Back to the car
+        </Button>
+      }
     />
   );
 }
@@ -124,6 +129,7 @@ export function CheckoutPage() {
   const navigate = useNavigate();
   const { from, to, driver } = readSearch(params);
   const [step, setStep] = useState('trip');
+  const stepRef = useFocusOnChange(step);
   const vehicle = usePublicVehicle(vehicleId);
   const withDriver = vehicle.data ? tripWithDriver(vehicle.data.driverOption, driver) : false;
   const quote = useQuote({ vehicleId, from, to, withDriver });
@@ -166,7 +172,12 @@ export function CheckoutPage() {
       {vehicle.data && !(from && to) && <NoTrip carPath={carPath} />}
       {vehicle.data && from && to && (
         <div className="grid items-start gap-10 lg:grid-cols-3">
-          <div className="lg:col-span-2">
+          <div
+            ref={stepRef}
+            tabIndex={-1}
+            className="outline-none lg:col-span-2"
+            data-testid="checkout-step"
+          >
             {step === 'trip' ? (
               <TripStep
                 vehicle={vehicle.data}

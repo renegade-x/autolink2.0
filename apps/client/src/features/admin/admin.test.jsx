@@ -205,6 +205,14 @@ describe('ListingsPage', () => {
     expect(screen.queryByTestId('admin-listing-remove-v2')).toBeNull();
   });
 
+  it('shows a dash for a draft listing that has no price yet', async () => {
+    const draft = { ...vehicles[0], id: 'v3', status: 'draft', pricePerDay: null, openBookings: 0 };
+    stubApi({ 'GET /admin/vehicles': () => json(200, pageOf([draft])) });
+    renderListings();
+    await screen.findByTestId('admin-listings-table');
+    expect(screen.getByTestId('admin-listing-price-v3').textContent).toBe('-');
+  });
+
   it('filters by status from the select', async () => {
     const calls = stubApi({ 'GET /admin/vehicles': () => json(200, pageOf(vehicles)) });
     const { router } = renderListings();

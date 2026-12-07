@@ -74,6 +74,7 @@ function Tile({ photo, index, title, onOpen, large = false }) {
         sizes={large ? '(min-width: 64rem) 52rem, 100vw' : PHOTO_SIZES.card}
         alt={index === 0 ? title : ''}
         loading={index === 0 ? 'eager' : 'lazy'}
+        fetchPriority={index === 0 ? 'high' : undefined}
         className="size-full object-cover transition-transform duration-(--duration-base) motion-safe:group-hover:scale-103"
       />
     </button>

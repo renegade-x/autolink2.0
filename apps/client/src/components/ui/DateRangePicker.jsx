@@ -19,7 +19,7 @@ const CLASS_NAMES = {
     'inline-flex size-touch items-center justify-center rounded-sm text-fg hover:bg-surface-2 disabled:opacity-30',
   chevron: 'size-5 fill-current',
   month_grid: 'border-collapse',
-  weekday: 'size-touch text-label font-semibold uppercase text-fg-subtle',
+  weekday: 'size-touch text-label font-semibold uppercase text-fg-muted',
   day: 'p-0 text-center',
   day_button:
     'size-touch rounded-sm text-sm tabular transition-colors duration-(--duration-fast) hover:bg-surface-3 disabled:cursor-not-allowed disabled:hover:bg-transparent',
@@ -57,7 +57,21 @@ function DayButton({ day, modifiers, ...buttonProps }) {
   );
 }
 
-const COMPONENTS = { DayButton };
+/** @param {'previous' | 'next'} which */
+function monthButton(which) {
+  /** @param {Record<string, any>} props DayPicker's button props */
+  function MonthButton(props) {
+    const testIdPrefix = use(TestIdPrefix);
+    return <button type="button" data-testid={`${testIdPrefix}-${which}-month`} {...props} />;
+  }
+  return MonthButton;
+}
+
+const COMPONENTS = {
+  DayButton,
+  PreviousMonthButton: monthButton('previous'),
+  NextMonthButton: monthButton('next'),
+};
 
 /** What the line under the calendar says. */
 function summary({ from, to }) {
@@ -72,7 +86,9 @@ function summary({ from, to }) {
  * cross them.
  * @param {{ value: { from?: string, to?: string }, onChange: (value: { from?: string, to?: string }) => void,
  *   today: string, unavailable?: { from: string, to: string }[], numberOfMonths?: number,
- *   testIdPrefix?: string, className?: string }} props
+ *   testIdPrefix?: string, autoFocus?: boolean, className?: string }} props
+ * `autoFocus` puts focus on the selected (or today's) date when the calendar mounts:
+ * for pickers that open on demand, so keyboard users land in the grid.
  */
 export function DateRangePicker({
   value,
@@ -81,6 +97,7 @@ export function DateRangePicker({
   unavailable = [],
   numberOfMonths = 1,
   testIdPrefix = 'dates',
+  autoFocus = false,
   className,
 }) {
   const { from, to } = value;
@@ -124,6 +141,7 @@ export function DateRangePicker({
           classNames={CLASS_NAMES}
           modifiersClassNames={MODIFIER_CLASS_NAMES}
           components={COMPONENTS}
+          autoFocus={autoFocus}
         />
         <p
           className="text-meta text-fg-muted"

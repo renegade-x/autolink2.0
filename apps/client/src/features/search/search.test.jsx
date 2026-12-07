@@ -117,6 +117,21 @@ describe('DateRangePicker', () => {
     await userEvent.click(day('2026-12-18'));
     expect(onChange).toHaveBeenLastCalledWith({ from: '2026-12-18', to: undefined });
   });
+
+  it('focuses today when asked to, so keyboard users land in the grid', () => {
+    render(
+      <DateRangePicker value={{}} onChange={() => {}} today={today} testIdPrefix="t" autoFocus />,
+    );
+    // DayPicker picks the date (its own clock decides "today"); it must be a day button.
+    expect(document.activeElement.dataset.testid).toMatch(/^t-day-\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('moves between months with buttons that carry test ids', async () => {
+    render(<Picker today={today} />);
+    expect(screen.getByTestId('t-previous-month').getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(screen.getByTestId('t-next-month'));
+    expect(day('2027-02-01')).toBeTruthy();
+  });
 });
 
 describe('PriceBreakdown', () => {
@@ -206,6 +221,24 @@ describe('ResultsPage', () => {
     );
     return queries;
   }
+
+  it('loads the first photo at once and the rest lazily', async () => {
+    const photo = (id) => ({
+      urls: { 400: `/uploads/${id}-400.webp`, 800: `/uploads/${id}-800.webp` },
+    });
+    mockSearch(() => ({
+      items: [card('c1', { cover: photo('c1') }), card('c2', { cover: photo('c2') })],
+      page: 1,
+      pageSize: 12,
+      total: 2,
+    }));
+    renderWithApp(routes, { path: '/cars?city=Lahore', user: null });
+    const [first, second] = (await screen.findByTestId('results-grid')).querySelectorAll('img');
+    expect(first.getAttribute('loading')).toBe('eager');
+    expect(first.getAttribute('fetchpriority')).toBe('high');
+    expect(second.getAttribute('loading')).toBe('lazy');
+    expect(second.getAttribute('fetchpriority')).toBeNull();
+  });
 
   it('shows trip totals, puts filters in the URL and resets from the empty state', async () => {
     const from = addDaysToDate(todayInKarachi(), 2);

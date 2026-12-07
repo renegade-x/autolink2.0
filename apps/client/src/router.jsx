@@ -9,7 +9,9 @@ import { AdminShell } from './components/layout/AdminShell.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 import { DealerShell } from './components/layout/DealerShell.jsx';
 import { PageSkeleton } from './components/layout/PageSkeleton.jsx';
+import { RouteFocus } from './components/layout/RouteFocus.jsx';
 import { GuestOnly, RequireRole } from './features/auth/guards.jsx';
+import { vehicleQuery } from './features/car/vehicleQuery.js';
 import { RequireCompleteDealership } from './features/dealership/RequireCompleteDealership.jsx';
 import { ErrorPage } from './pages/ErrorPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -18,6 +20,7 @@ function Root() {
   return (
     <>
       <ScrollRestoration />
+      <RouteFocus />
       <Outlet />
     </>
   );
@@ -35,7 +38,23 @@ const devRoutes = import.meta.env.DEV
     ]
   : [];
 
-export const routes = [
+/**
+ * Starts the car request while the page's code downloads (they ran one after the
+ * other before; car-page LCP, PRD 7). Not awaited: the page shows its own skeleton.
+ * @param {import('@tanstack/react-query').QueryClient} queryClient
+ */
+const carLoader =
+  (queryClient) =>
+  ({ params }) => {
+    queryClient.prefetchQuery(vehicleQuery(params.id));
+    return null;
+  };
+
+/**
+ * The route table. With a query client, loaders start page data early.
+ * @param {import('@tanstack/react-query').QueryClient} [queryClient]
+ */
+export const createRoutes = (queryClient) => [
   {
     element: <Root />,
     errorElement: <ErrorPage />,
@@ -51,6 +70,7 @@ export const routes = [
           },
           {
             path: 'cars/:id',
+            loader: queryClient && carLoader(queryClient),
             lazy: page(() => import('./features/car/CarPage.jsx'), 'CarPage'),
           },
           {
@@ -262,4 +282,8 @@ export const routes = [
   },
 ];
 
-export const createRouter = () => createBrowserRouter(routes);
+/** The table without early loading, for tests that render routes. */
+export const routes = createRoutes();
+
+/** @param {import('@tanstack/react-query').QueryClient} queryClient */
+export const createRouter = (queryClient) => createBrowserRouter(createRoutes(queryClient));

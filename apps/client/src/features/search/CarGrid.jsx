@@ -27,9 +27,10 @@ function CardSkeleton() {
  * Cars from a search query, with loading, error and empty states.
  * @param {{ query: import('@tanstack/react-query').UseQueryResult<any>, pageSize: number,
  *   testId: string, compact?: boolean, empty?: import('react').ReactNode,
- *   linkSearch?: string, items?: any[], compare?: boolean }} props
+ *   linkSearch?: string, items?: any[], compare?: boolean, priorityFirst?: boolean }} props
  *   `items` overrides `query.data.items` (for endpoints that return a bare list);
- *   `compare` adds the compare tick (results only, DESIGN_SYSTEM 7).
+ *   `compare` adds the compare tick (results only, DESIGN_SYSTEM 7);
+ *   `priorityFirst` loads the first photo eagerly when it is the page's main image.
  */
 export function CarGrid({
   query,
@@ -40,6 +41,7 @@ export function CarGrid({
   linkSearch = '',
   items,
   compare = false,
+  priorityFirst = false,
 }) {
   const prefetch = usePrefetchVehicle();
   const grid = cn('grid gap-6', compact ? GRID.compact : GRID.results);
@@ -60,7 +62,7 @@ export function CarGrid({
   if (cars.length === 0) return empty;
   return (
     <ul className={cn(grid, query.isPlaceholderData && 'opacity-60')} data-testid={testId}>
-      {cars.map((car) => (
+      {cars.map((car, index) => (
         <li key={car.id} className="flex">
           <CarCard
             car={car}
@@ -69,6 +71,7 @@ export function CarGrid({
             className="flex-1"
             topRight={<FavouriteButton car={car} />}
             footer={compare ? <CompareCheckbox car={car} /> : null}
+            priority={priorityFirst && index === 0}
           />
         </li>
       ))}

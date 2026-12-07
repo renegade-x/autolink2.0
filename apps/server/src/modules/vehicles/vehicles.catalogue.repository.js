@@ -21,13 +21,31 @@ const ACTIVE = `'${VEHICLE_STATUSES.ACTIVE}'`;
 
 /**
  * Live cars with the great-deal comparison price: the average daily price of live
- * cars in the same city and category (PRD 5.5).
+ * cars in the same city and category (PRD 5.5). `city` (a parameter or NULL) narrows
+ * the set before the window; the average is per city anyway, so it is unchanged.
+ * Used where many cars are listed (search, similar cars).
+ * @param {string} city SQL parameter, e.g. '$1'
  */
-const LIVE_CARS = `
+const liveCarsInCity = (city) => `
   live AS (
     SELECT v.*, avg(v.price_per_day) OVER (PARTITION BY v.city, v.category) AS peer_avg_price
     FROM vehicles v
-    WHERE v.status = ${ACTIVE}
+    WHERE v.status = ${ACTIVE} AND (${city}::text IS NULL OR v.city = ${city}::text)
+  )`;
+
+/**
+ * The same rows for a few chosen cars: the comparison price is computed per car
+ * (an index lookup) instead of a window over every live car (load test, Phase 16).
+ * @param {string} filter SQL condition on `v`
+ */
+const liveCarsWhere = (filter) => `
+  live AS (
+    SELECT v.*, (
+      SELECT avg(p.price_per_day) FROM vehicles p
+      WHERE p.status = ${ACTIVE} AND p.city = v.city AND p.category = v.category
+    ) AS peer_avg_price
+    FROM vehicles v
+    WHERE v.status = ${ACTIVE} AND ${filter}
   )`;
 
 /** Card columns; expects `c` (a live row), `d`, `img`, `rs`, `tc` and `$great` bound. */
@@ -116,7 +134,7 @@ export async function searchVehicles(filters, client) {
     (filters.page - 1) * filters.pageSize, // $17
   ];
   const { rows } = await query(
-    `WITH ${LIVE_CARS},
+    `WITH ${liveCarsInCity('$1')},
      matches AS (
        SELECT ${cardColumns('$13')}, t.trip_total,
          coalesce(t.trip_total, c.price_per_day) AS sort_price
@@ -174,7 +192,7 @@ export async function searchVehicles(filters, client) {
  */
 export async function findSimilarVehicles(vehicle, limit, client) {
   const { rows } = await query(
-    `WITH ${LIVE_CARS}
+    `WITH ${liveCarsInCity('$2')}
      SELECT ${cardColumns('$5')}
      FROM live c
      ${CARD_JOINS}
@@ -200,11 +218,10 @@ export async function findSimilarVehicles(vehicle, limit, client) {
  */
 export async function findLiveVehicle(id, client) {
   const { rows } = await query(
-    `WITH ${LIVE_CARS}
+    `WITH ${liveCarsWhere('v.id = $1')}
      SELECT ${cardColumns('$2')}
      FROM live c
-     ${CARD_JOINS}
-     WHERE c.id = $1`,
+     ${CARD_JOINS}`,
     [id, BOOKING_RULES.GREAT_DEAL_BELOW_AVG_PCT],
     client,
   );
@@ -218,11 +235,10 @@ export async function findLiveVehicle(id, client) {
 export async function findLiveVehiclesByIds(ids, client) {
   if (ids.length === 0) return [];
   const { rows } = await query(
-    `WITH ${LIVE_CARS}
+    `WITH ${liveCarsWhere('v.id = ANY($1::uuid[])')}
      SELECT ${cardColumns('$2')}
      FROM live c
-     ${CARD_JOINS}
-     WHERE c.id = ANY($1::uuid[])`,
+     ${CARD_JOINS}`,
     [ids, BOOKING_RULES.GREAT_DEAL_BELOW_AVG_PCT],
     client,
   );
@@ -235,11 +251,10 @@ export async function findLiveVehiclesByIds(ids, client) {
  */
 export async function findLiveVehiclesByDealership(dealershipId, client) {
   const { rows } = await query(
-    `WITH ${LIVE_CARS}
+    `WITH ${liveCarsWhere('v.dealership_id = $1')}
      SELECT ${cardColumns('$2')}
      FROM live c
      ${CARD_JOINS}
-     WHERE c.dealership_id = $1
      ORDER BY c.created_at DESC, c.id`,
     [dealershipId, BOOKING_RULES.GREAT_DEAL_BELOW_AVG_PCT],
     client,

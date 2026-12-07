@@ -151,6 +151,14 @@ describe('production: built client', () => {
       .expect('Content-Type', /json/);
   });
 
+  it('answers a missing upload or asset with 404, not the client page', async () => {
+    // Browsers send Accept: */* for images and scripts, which also accepts HTML.
+    for (const url of ['/uploads/vehicles/gone/photo-400.webp', '/assets/old-123.js']) {
+      const res = await request(prodApp).get(url).set('Accept', '*/*').expect(404);
+      expect(res.headers['content-type']).not.toMatch(/html/);
+    }
+  });
+
   it('does not serve the client in development', async () => {
     const devApp = createApp({ env: { ...getEnv(), isProduction: false }, clientDist: dist });
     await request(devApp).get('/cars/some-id').set('Accept', 'text/html').expect(404);

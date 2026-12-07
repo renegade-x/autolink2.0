@@ -67,6 +67,7 @@ export function AgendaList({ agenda }) {
               <Link
                 to={`/dealer/bookings/${item.bookingId}`}
                 className="font-semibold underline-offset-4 hover:underline"
+                data-testid={`agenda-link-${item.bookingId}`}
               >
                 {pickup ? 'Pickup' : 'Return'}: {vehicleTitle(item.vehicle)}
               </Link>
@@ -75,7 +76,11 @@ export function AgendaList({ agenda }) {
                 {item.customer.phone && (
                   <>
                     {' · '}
-                    <a href={`tel:${item.customer.phone}`} className="tabular hover:underline">
+                    <a
+                      href={`tel:${item.customer.phone}`}
+                      className="tabular hover:underline"
+                      data-testid={`agenda-phone-${item.bookingId}`}
+                    >
                       {item.customer.phone}
                     </a>
                   </>

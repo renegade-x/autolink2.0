@@ -27,6 +27,7 @@ export function Logo({ to = '/', className, ...props }) {
     <Link
       to={to}
       aria-label="AutoLink home"
+      data-testid="logo-home"
       className={cn('inline-flex min-h-touch items-center', className)}
       {...props}
     >

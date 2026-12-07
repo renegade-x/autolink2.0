@@ -112,6 +112,15 @@ async function fillCard(number = '4242 4242 4242 4242') {
 }
 
 describe('checkout', () => {
+  it('moves focus to the payment step after Continue, and back to the trip on Back', async () => {
+    stubApi();
+    renderWithApp(routes, { path: CHECKOUT_PATH, user: CUSTOMER });
+    await goToPayment();
+    expect(document.activeElement).toBe(screen.getByTestId('checkout-step'));
+    await userEvent.click(screen.getByTestId('pay-back'));
+    expect(document.activeElement).toBe(screen.getByTestId('checkout-step'));
+  });
+
   it('sends guests to log in and back to this checkout', async () => {
     stubApi();
     const { router } = renderWithApp(routes, { path: CHECKOUT_PATH, user: null });

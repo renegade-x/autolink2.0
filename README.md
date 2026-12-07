@@ -4,7 +4,7 @@
 
 AutoLink 2.0 is a full rebuild on **PostgreSQL, Express, React and Node (PERN)**, written in JavaScript.
 
-> **Status:** in active development. Phases 0-15 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser), search and car detail (home search, filters and sorting in the URL, trip totals on every card, availability calendar and live price breakdown), and booking and checkout (instant or request bookings, simulated card or cash at pickup, no double bookings even under concurrent requests, confirmation and a printable receipt), and the booking lifecycle (dealers accept or decline requests within 24 hours, mark pickup and return with odometer readings and an extra-km charge, customers cancel free until 24 hours before pickup, unanswered requests expire automatically with the card refunded, and every booking has a timeline), and in-app notifications (a bell with an unread count that refreshes every 30 seconds, written in the same transaction as the change it reports), and favourites and compare (a heart on every card and car page with a Saved cars page, and up to three cars side by side with the best value in each row highlighted, in a link anyone can open), and reviews and trust (customers rate a completed trip overall and on four aspects within 30 days, dealers reply publicly, and every car and dealership shows its ratings, reviews and response numbers on a public dealership page), and the complete dealer dashboard (an Overview with requests, today's pickups and returns, utilisation, earnings against last month, rating and alerts; a fleet calendar where dragging across free days blocks them; and earnings by month, by car and by payment method with a CSV download), and the admin panel (search users and listings, suspend or reactivate an account, which signs it out everywhere at once, and remove a listing, which cancels its open bookings with refunds and tells the customers and the dealer). The quality pass is next. See [Roadmap](#roadmap).
+> **Status:** in active development. Phases 0-16 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser), search and car detail (home search, filters and sorting in the URL, trip totals on every card, availability calendar and live price breakdown), and booking and checkout (instant or request bookings, simulated card or cash at pickup, no double bookings even under concurrent requests, confirmation and a printable receipt), and the booking lifecycle (dealers accept or decline requests within 24 hours, mark pickup and return with odometer readings and an extra-km charge, customers cancel free until 24 hours before pickup, unanswered requests expire automatically with the card refunded, and every booking has a timeline), and in-app notifications (a bell with an unread count that refreshes every 30 seconds, written in the same transaction as the change it reports), and favourites and compare (a heart on every card and car page with a Saved cars page, and up to three cars side by side with the best value in each row highlighted, in a link anyone can open), and reviews and trust (customers rate a completed trip overall and on four aspects within 30 days, dealers reply publicly, and every car and dealership shows its ratings, reviews and response numbers on a public dealership page), and the complete dealer dashboard (an Overview with requests, today's pickups and returns, utilisation, earnings against last month, rating and alerts; a fleet calendar where dragging across free days blocks them; and earnings by month, by car and by payment method with a CSV download), and the admin panel (search users and listings, suspend or reactivate an account, which signs it out everywhere at once, and remove a listing, which cancels its open bookings with refunds and tells the customers and the dealer), and a quality pass (load tests on 10,000 cars and 50,000 bookings with search p95 52 ms, Lighthouse accessibility 99-100, keyboard-only booking, backup and restore, and recovery after a database outage). Docker is next. See [Roadmap](#roadmap).
 
 ---
 
@@ -135,7 +135,7 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'
 npm run db:reset
 ```
 
-This drops everything in the `autolink` database, runs the migrations and loads a deterministic demo data set (6 dealerships, 40 cars, about 390 bookings in every status, reviews and notifications) with placeholder car photos in `uploads/`. It refuses to run when `NODE_ENV=production` or when the database is not on this machine.
+This drops everything in the `autolink` database, runs the migrations and loads a deterministic demo data set (6 dealerships, 40 cars, about 390 bookings in every status, reviews and notifications) with a real photo of each car model in `uploads/` (sources and licences in `db/seed/photos/CREDITS.md`). It refuses to run when `NODE_ENV=production` or when the database is not on this machine.
 
 ### 5. Run
 
@@ -160,19 +160,22 @@ The API checks every variable in `.env` at start-up and exits with a list of wha
 
 ## Scripts
 
-| Command                                         | What it does                                                                 |
-| ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                                   | Web app on :5173 and API on :4000, both reloading on change                  |
-| `npm run build`                                 | Production build of the web app                                              |
-| `npm start`                                     | Production server on :4000                                                   |
-| `npm test`                                      | All test suites (shared, server, client)                                     |
-| `npm run lint` / `npm run lint:fix`             | ESLint                                                                       |
-| `npm run format` / `npm run format:check`       | Prettier                                                                     |
-| `npm run db:migrate`, `db:migrate:down`         | Apply all migrations, or roll back the last one                              |
-| `npm run db:seed`, `db:reset`                   | Demo data; reset drops, migrates and seeds, and refuses to run in production |
-| `npm run db:seed:load`, `loadtest`, `db:backup` | Load data, load tests and backups _(Phase 16)_                               |
+| Command                                   | What it does                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                             | Web app on :5173 and API on :4000, both reloading on change                  |
+| `npm run build`                           | Production build of the web app                                              |
+| `npm start`                               | Production server on :4000                                                   |
+| `npm test`                                | All test suites (shared, server, client)                                     |
+| `npm run lint` / `npm run lint:fix`       | ESLint                                                                       |
+| `npm run format` / `npm run format:check` | Prettier                                                                     |
+| `npm run db:migrate`, `db:migrate:down`   | Apply all migrations, or roll back the last one                              |
+| `npm run db:seed`, `db:reset`             | Demo data; reset drops, migrates and seeds, and refuses to run in production |
+| `npm run db:seed:load`                    | Demo data plus a load set (10,000 cars, 50,000 bookings)                     |
+| `npm run loadtest`, `lighthouse`          | API load tests (production server on :4000) and Lighthouse page audits       |
+| `npm run db:backup`                       | Database dump and a copy of `uploads/` into `backups/<stamp>`                |
+| `npm run db:restore -- <stamp>`           | Restores that backup (refuses to run in production)                          |
 
-Scripts marked with a phase are placeholders until that phase: they print a note and exit successfully.
+Backups use `pg_dump` and `psql`. If they are not on your PATH, set `PG_BIN` in `.env` to PostgreSQL's `bin` folder (for example `C:\Program Files\PostgreSQL\17\bin`).
 
 ## Testing
 
@@ -225,8 +228,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | 13  | Reviews, ratings and trust                              | ✅ Done |
 | 14  | Dealer dashboard                                        | ✅ Done |
 | 15  | Admin panel                                             | ✅ Done |
-| 16  | Quality pass: performance, accessibility, load tests    | Next    |
-| 17  | Docker                                                  |         |
+| 16  | Quality pass: performance, accessibility, load tests    | ✅ Done |
+| 17  | Docker                                                  | Next    |
 
 ## Author
 

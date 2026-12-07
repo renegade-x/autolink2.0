@@ -47,6 +47,7 @@ export function StepProgress({ current, vehicleId }) {
                 <Link
                   to={stepPath(vehicleId, step.number)}
                   className={cn(classes, 'hover:text-fg')}
+                  data-testid={`vehicle-step-link-${step.number}`}
                   aria-label={`Step ${step.number}: ${step.label}`}
                 >
                   {content}

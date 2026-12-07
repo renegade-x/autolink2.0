@@ -248,6 +248,7 @@ export function buildFleet({ rng, dealers, features }) {
         // Same title the app shows, so seeded and live notifications read alike.
         label: vehicleTitle(spec),
         category: spec.category,
+        modelKey: key,
         ...terms,
       });
 
@@ -261,22 +262,21 @@ export function buildFleet({ rng, dealers, features }) {
       );
       out.rules.push(...rulesFor(rng, id, spec));
 
+      // One real photo per model (db/seed/photos); drafts have none, as when listing.
       if (status !== 'draft') {
-        for (let position = 0; position < 3; position += 1) {
-          const imageId = rng.uuid();
-          out.images.push({
-            id: imageId,
-            vehicle_id: id,
-            position,
-            is_cover: position === 0,
-            key_400: imageKey(id, imageId, 400),
-            key_800: imageKey(id, imageId, 800),
-            key_1600: imageKey(id, imageId, 1600),
-            width: PHOTO_SIZE.width,
-            height: PHOTO_SIZE.height,
-            created_at: createdAt,
-          });
-        }
+        const imageId = rng.uuid();
+        out.images.push({
+          id: imageId,
+          vehicle_id: id,
+          position: 0,
+          is_cover: true,
+          key_400: imageKey(id, imageId, 400),
+          key_800: imageKey(id, imageId, 800),
+          key_1600: imageKey(id, imageId, 1600),
+          width: PHOTO_SIZE.width,
+          height: PHOTO_SIZE.height,
+          created_at: createdAt,
+        });
       }
       index += 1;
     }

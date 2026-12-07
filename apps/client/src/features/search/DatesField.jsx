@@ -1,9 +1,22 @@
 import { formatRange, todayInKarachi } from '@autolink/shared';
 import { CalendarDays } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 
-import { Button, DateRangePicker, Popover } from '../../components/ui/index.js';
+import { Button, LoadingRegion, Popover, Skeleton } from '../../components/ui/index.js';
 import { cn } from '../../lib/cn.js';
+
+// The calendar (react-day-picker and date-fns) loads when it is first wanted, not
+// with every page that shows the dates button (first-load budget, PRD 7).
+const loadPicker = () => import('../../components/ui/DateRangePicker.jsx');
+const DateRangePicker = lazy(() => loadPicker().then((m) => ({ default: m.DateRangePicker })));
+
+function PickerFallback() {
+  return (
+    <LoadingRegion label="Loading calendar">
+      <Skeleton className="h-80 w-72" />
+    </LoadingRegion>
+  );
+}
 
 /**
  * Pickup and return as one field: a button that opens the range calendar.
@@ -40,11 +53,13 @@ export function DatesField({
         aria-labelledby={`${labelId} ${buttonId}`}
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
+        onPointerEnter={loadPicker}
+        onFocus={loadPicker}
         data-testid={buttonId}
         className="flex h-control items-center gap-3 rounded-sm border border-hairline bg-surface-2 px-4 text-left hover:border-fg-subtle"
       >
         <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
-        <span className={cn('truncate', !value.from && 'text-fg-subtle')}>{label}</span>
+        <span className={cn('truncate', !value.from && 'text-fg-muted')}>{label}</span>
       </button>
       <Popover
         open={open}
@@ -75,14 +90,17 @@ export function DatesField({
           </>
         }
       >
-        <DateRangePicker
-          value={value}
-          onChange={onChange}
-          today={todayInKarachi()}
-          unavailable={unavailable}
-          numberOfMonths={2}
-          testIdPrefix={`${idPrefix}-calendar`}
-        />
+        <Suspense fallback={<PickerFallback />}>
+          <DateRangePicker
+            value={value}
+            onChange={onChange}
+            today={todayInKarachi()}
+            unavailable={unavailable}
+            numberOfMonths={2}
+            testIdPrefix={`${idPrefix}-calendar`}
+            autoFocus
+          />
+        </Suspense>
       </Popover>
     </div>
   );

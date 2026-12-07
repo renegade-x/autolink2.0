@@ -63,8 +63,13 @@ const COLUMNS = [
     key: 'price',
     header: 'Per day',
     className: 'text-right',
-    sortValue: (v) => v.pricePerDay,
-    cell: (v) => <span className="whitespace-nowrap tabular">{formatPKR(v.pricePerDay)}</span>,
+    sortValue: (v) => v.pricePerDay ?? 0,
+    // Drafts have no price until the dealer finishes the car form.
+    cell: (v) => (
+      <span className="whitespace-nowrap tabular" data-testid={`admin-listing-price-${v.id}`}>
+        {v.pricePerDay == null ? '-' : formatPKR(v.pricePerDay)}
+      </span>
+    ),
   },
   {
     key: 'open',

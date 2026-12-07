@@ -31,3 +31,6 @@ Thumbs.db
 /.claude/
 /CLAUDE.md
 /AutoLink_PERN_Scope_Brief.md
+
+# Lighthouse reports (npm run lighthouse)
+/lighthouse/
