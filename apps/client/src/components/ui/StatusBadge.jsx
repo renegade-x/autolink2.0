@@ -1,4 +1,9 @@
-import { BOOKING_STATUSES, VEHICLE_STATUSES } from '@autolink/shared';
+import {
+  BOOKING_STATUSES,
+  USER_STATUS,
+  USER_STATUS_LABELS,
+  VEHICLE_STATUSES,
+} from '@autolink/shared';
 
 import { cn } from '../../lib/cn.js';
 
@@ -25,10 +30,20 @@ const STATUS_STYLES = Object.freeze({
     [VEHICLE_STATUSES.ARCHIVED]: { label: 'Archived', className: MUTED },
     [VEHICLE_STATUSES.REMOVED]: { label: 'Removed', className: 'border-danger text-danger' },
   },
+  user: {
+    [USER_STATUS.ACTIVE]: {
+      label: USER_STATUS_LABELS.active,
+      className: 'border-success text-success',
+    },
+    [USER_STATUS.SUSPENDED]: {
+      label: USER_STATUS_LABELS.suspended,
+      className: 'border-danger text-danger',
+    },
+  },
 });
 
 /**
- * @param {{ status: string, kind?: 'booking' | 'vehicle', className?: string }
+ * @param {{ status: string, kind?: 'booking' | 'vehicle' | 'user', className?: string }
  *   & Record<string, any>} props
  */
 export function StatusBadge({ status, kind = 'booking', className, ...props }) {
@@ -49,7 +64,7 @@ export function StatusBadge({ status, kind = 'booking', className, ...props }) {
 
 /**
  * @param {string} status
- * @param {'booking' | 'vehicle'} [kind]
+ * @param {'booking' | 'vehicle' | 'user'} [kind]
  */
 export const statusLabel = (status, kind = 'booking') =>
   STATUS_STYLES[kind][status]?.label ?? status;

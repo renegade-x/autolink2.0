@@ -143,3 +143,22 @@ export async function updateAvatar(id, avatarUrl, client) {
   );
   return rows[0] ? { user: toUser(rows[0]), previousAvatarUrl: rows[0].previous_avatar_url } : null;
 }
+
+/**
+ * Changes the account status and bumps token_version, which ends every session.
+ * Returns null when the status was already the one asked for (nothing changed).
+ * @param {string} id
+ * @param {'active' | 'suspended'} status
+ * @returns {Promise<User | null>}
+ */
+export async function updateStatus(id, status, client) {
+  return firstUser(
+    await query(
+      `UPDATE users SET status = $2, token_version = token_version + 1
+       WHERE id = $1 AND status <> $2
+       RETURNING ${PUBLIC_COLUMNS}`,
+      [id, status],
+      client,
+    ),
+  );
+}

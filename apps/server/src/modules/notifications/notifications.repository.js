@@ -149,3 +149,24 @@ export async function markAllRead(userId) {
   );
   return rowCount;
 }
+
+/**
+ * The car's owner and name, for the listing-removed notice.
+ * @param {string} vehicleId
+ * @param {import('pg').ClientBase} client
+ */
+export async function findVehicleContext(vehicleId, client) {
+  const { rows } = await query(
+    `SELECT d.user_id AS dealer_user_id, v.make, v.model, v.variant, v.year
+     FROM vehicles v JOIN dealerships d ON d.id = v.dealership_id
+     WHERE v.id = $1`,
+    [vehicleId],
+    client,
+  );
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    dealerUserId: r.dealer_user_id,
+    vehicle: { make: r.make, model: r.model, variant: r.variant, year: r.year },
+  };
+}

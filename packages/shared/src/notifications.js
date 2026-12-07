@@ -58,6 +58,14 @@ function created(ctx, status, range) {
 }
 
 function cancelled(ctx, actorRole, range) {
+  if (actorRole === ACTORS.SYSTEM) {
+    return forCustomer(
+      ctx,
+      E.BOOKING_CANCELLED,
+      'Booking cancelled',
+      `The ${ctx.car} is no longer listed on AutoLink, so your booking for ${range} was cancelled. Any card payment is refunded.`,
+    );
+  }
   return actorRole === ACTORS.CUSTOMER
     ? forDealer(
         ctx,
@@ -169,5 +177,26 @@ export function reviewReplyNotification({ bookingId, dealer, car }) {
     title: 'The dealer replied to your review',
     body: `${dealer} replied to your review of the ${car}.`,
     link: `/bookings/${bookingId}`,
+  };
+}
+
+/**
+ * The dealer's notice that AutoLink removed one of their listings (PRD 3, moderation).
+ * @param {{ car: string, cancelledCount: number }} ctx
+ * @returns {NotificationDraft}
+ */
+export function vehicleRemovedNotification({ car, cancelledCount }) {
+  const bookings =
+    cancelledCount === 0
+      ? 'No bookings were affected.'
+      : cancelledCount === 1
+        ? '1 open booking was cancelled and the customer told.'
+        : `${cancelledCount} open bookings were cancelled and the customers told.`;
+  return {
+    recipient: ROLES.DEALER,
+    type: E.VEHICLE_REMOVED,
+    title: 'Listing removed',
+    body: `AutoLink removed your ${car} listing. ${bookings}`,
+    link: '/dealer/fleet',
   };
 }

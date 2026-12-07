@@ -8,6 +8,7 @@ import {
   LIMITS,
   quote,
   RENTAL_KINDS,
+  VEHICLE_STATUSES,
 } from '@autolink/shared';
 
 import { notFound, unprocessable } from '../../lib/AppError.js';
@@ -218,4 +219,14 @@ export function lockVehicle(id, client) {
  */
 export function isVehicleFree(id, from, to, client) {
   return catalogue.isVehicleFree(id, from, to, client);
+}
+
+/**
+ * Marks a car removed (admin). The caller holds the row lock and runs the
+ * transaction; removed cars leave search and become read-only for the dealer.
+ * @param {string} id
+ * @param {import('pg').ClientBase} client
+ */
+export function markVehicleRemoved(id, client) {
+  return repo.setStatus(id, VEHICLE_STATUSES.REMOVED, client);
 }

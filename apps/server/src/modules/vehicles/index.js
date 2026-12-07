@@ -4,5 +4,6 @@ export {
   getVehicleCards,
   isVehicleFree,
   lockVehicle,
+  markVehicleRemoved,
 } from './vehicles.catalogue.service.js';
 export { vehiclesRouter } from './vehicles.routes.js';

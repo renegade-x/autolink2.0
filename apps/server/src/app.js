@@ -12,6 +12,7 @@ import { httpLogger } from './middleware/httpLogger.js';
 import { notFound } from './middleware/notFound.js';
 import { requestId } from './middleware/requestId.js';
 import { heicFrameHeaders, securityHeaders } from './middleware/security.js';
+import { adminRouter } from './modules/admin/index.js';
 import { authRouter } from './modules/auth/index.js';
 import { bookingsRouter } from './modules/bookings/index.js';
 import { dealerRouter } from './modules/dealer/index.js';
@@ -42,6 +43,7 @@ function createApiRouter() {
   api.use(favouritesRouter);
   api.use(notificationsRouter);
   api.use(reviewsRouter);
+  api.use(adminRouter);
   api.use(notFound);
   return api;
 }

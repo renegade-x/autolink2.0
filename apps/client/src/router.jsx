@@ -10,7 +10,6 @@ import { AppShell } from './components/layout/AppShell.jsx';
 import { DealerShell } from './components/layout/DealerShell.jsx';
 import { PageSkeleton } from './components/layout/PageSkeleton.jsx';
 import { GuestOnly, RequireRole } from './features/auth/guards.jsx';
-import { ADMIN_AREAS } from './features/dashboard/areas.js';
 import { RequireCompleteDealership } from './features/dealership/RequireCompleteDealership.jsx';
 import { ErrorPage } from './pages/ErrorPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -26,21 +25,6 @@ function Root() {
 
 /** Loads a named export as the route's component. */
 const page = (load, name) => async () => ({ Component: (await load())[name] });
-
-/** Dashboard areas share one lazily loaded page with per-area copy. */
-function areaRoutes(areas, eyebrow, testPrefix) {
-  return Object.entries(areas).map(([segment, copy]) => ({
-    ...(segment ? { path: segment } : { index: true }),
-    lazy: async () => {
-      const { AreaPage } = await import('./features/dashboard/AreaPage.jsx');
-      return {
-        Component: () => (
-          <AreaPage {...copy} eyebrow={eyebrow} testId={`${testPrefix}-${segment || 'overview'}`} />
-        ),
-      };
-    },
-  }));
-}
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -254,7 +238,23 @@ export const routes = [
         children: [
           {
             element: <AdminShell />,
-            children: areaRoutes(ADMIN_AREAS, 'Admin panel', 'admin-area'),
+            children: [
+              {
+                index: true,
+                lazy: page(
+                  () => import('./features/admin/AdminOverviewPage.jsx'),
+                  'AdminOverviewPage',
+                ),
+              },
+              {
+                path: 'users',
+                lazy: page(() => import('./features/admin/UsersPage.jsx'), 'UsersPage'),
+              },
+              {
+                path: 'listings',
+                lazy: page(() => import('./features/admin/ListingsPage.jsx'), 'ListingsPage'),
+              },
+            ],
           },
         ],
       },

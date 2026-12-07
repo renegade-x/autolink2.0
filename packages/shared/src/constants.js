@@ -128,6 +128,7 @@ export const DOMAIN_EVENTS = Object.freeze({
   BOOKING_EXPIRING: 'booking.expiring',
   REVIEW_CREATED: 'review.created',
   REVIEW_REPLIED: 'review.replied',
+  VEHICLE_REMOVED: 'vehicle.removed',
 });
 
 /**
@@ -203,6 +204,8 @@ export const ERROR_CODES = Object.freeze({
   CANCELLATION_CLOSED: 'CANCELLATION_CLOSED',
   REQUEST_EXPIRED: 'REQUEST_EXPIRED',
   PICKUP_TOO_EARLY: 'PICKUP_TOO_EARLY',
+  ALREADY_REMOVED: 'ALREADY_REMOVED',
+  ADMIN_ACCOUNT: 'ADMIN_ACCOUNT',
 });
 
 /** Human-readable codes: no 0/O or 1/I, so they read back cleanly over the phone. */

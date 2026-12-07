@@ -5,6 +5,7 @@ import {
   expiringNotification,
   reviewNotification,
   reviewReplyNotification,
+  vehicleRemovedNotification,
 } from '../src/notifications.js';
 
 const CTX = {
@@ -153,6 +154,32 @@ describe('other notifications', () => {
       recipient: 'customer',
       type: 'review.replied',
       link: CUSTOMER_LINK,
+    });
+  });
+
+  it('tells the customer when the system cancels because the car was removed', () => {
+    for (const from of ['pending', 'confirmed']) {
+      expect(bookingNotification({ from, to: 'cancelled', actorRole: 'system' }, CTX)).toEqual({
+        recipient: 'customer',
+        type: 'booking.cancelled',
+        title: 'Booking cancelled',
+        body: 'The 2023 Honda Civic is no longer listed on AutoLink, so your booking for 20 to 22 Dec was cancelled. Any card payment is refunded.',
+        link: CUSTOMER_LINK,
+      });
+    }
+  });
+
+  it.each([
+    [0, 'No bookings were affected.'],
+    [1, '1 open booking was cancelled and the customer told.'],
+    [3, '3 open bookings were cancelled and the customers told.'],
+  ])('tells the dealer a listing was removed (%i bookings cancelled)', (count, tail) => {
+    expect(vehicleRemovedNotification({ car: CTX.car, cancelledCount: count })).toEqual({
+      recipient: 'dealer',
+      type: 'vehicle.removed',
+      title: 'Listing removed',
+      body: `AutoLink removed your 2023 Honda Civic listing. ${tail}`,
+      link: '/dealer/fleet',
     });
   });
 });

@@ -89,3 +89,20 @@ export async function updateBookingStatus(id, fields, client) {
 export async function updatePaymentStatus(bookingId, status, client) {
   await query(`UPDATE payments SET status = $2 WHERE booking_id = $1`, [bookingId, status], client);
 }
+
+/**
+ * Ids of a car's bookings in the given statuses, oldest first.
+ * @param {string} vehicleId
+ * @param {string[]} statuses
+ * @param {import('pg').ClientBase} client
+ * @returns {Promise<string[]>}
+ */
+export async function findBookingIdsForVehicle(vehicleId, statuses, client) {
+  const { rows } = await query(
+    `SELECT id FROM bookings WHERE vehicle_id = $1 AND status = ANY($2::booking_status[])
+     ORDER BY created_at, id`,
+    [vehicleId, statuses],
+    client,
+  );
+  return rows.map((r) => r.id);
+}

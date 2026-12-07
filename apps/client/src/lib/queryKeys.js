@@ -41,4 +41,8 @@ export const queryKeys = Object.freeze({
   earnings: (from, to) => ['dealer', 'earnings', from, to],
   /** A car's blackouts; under vehicle(id), so car invalidation covers them. */
   vehicleBlocks: (id) => ['dealer', 'vehicle', id, 'blocks'],
+  /** Admin panel lists (PRD 3); every key starts with 'admin'. */
+  admin: ['admin'],
+  adminUsers: (params) => ['admin', 'users', params],
+  adminVehicles: (params) => ['admin', 'vehicles', params],
 });

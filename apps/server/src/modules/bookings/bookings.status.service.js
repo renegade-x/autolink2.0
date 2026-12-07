@@ -186,3 +186,26 @@ export function expireRequest(bookingId) {
     return true;
   });
 }
+
+/**
+ * Cancels every pending or confirmed booking of a car as the system, inside the
+ * caller's transaction (admin removal). Each one refunds or voids its payment,
+ * records an event and tells the customer. Active trips are left to finish.
+ * @param {string} vehicleId the car, already locked by the caller
+ * @param {string} reason stored as the cancel reason
+ * @param {import('pg').ClientBase} client
+ * @returns {Promise<number>} how many bookings were cancelled
+ */
+export async function cancelOpenBookingsForVehicle(vehicleId, reason, client) {
+  const ids = await repo.findBookingIdsForVehicle(vehicleId, [S.PENDING, S.CONFIRMED], client);
+  for (const id of ids) {
+    const booking = await repo.lockBooking(id, client);
+    await applyChange(
+      booking,
+      { to: S.CANCELLED, reason },
+      { actor: ACTORS.SYSTEM, actorId: null },
+      client,
+    );
+  }
+  return ids.length;
+}

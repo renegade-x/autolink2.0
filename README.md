@@ -4,7 +4,7 @@
 
 AutoLink 2.0 is a full rebuild on **PostgreSQL, Express, React and Node (PERN)**, written in JavaScript.
 
-> **Status:** in active development. Phases 0-14 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser), search and car detail (home search, filters and sorting in the URL, trip totals on every card, availability calendar and live price breakdown), and booking and checkout (instant or request bookings, simulated card or cash at pickup, no double bookings even under concurrent requests, confirmation and a printable receipt), and the booking lifecycle (dealers accept or decline requests within 24 hours, mark pickup and return with odometer readings and an extra-km charge, customers cancel free until 24 hours before pickup, unanswered requests expire automatically with the card refunded, and every booking has a timeline), and in-app notifications (a bell with an unread count that refreshes every 30 seconds, written in the same transaction as the change it reports), and favourites and compare (a heart on every card and car page with a Saved cars page, and up to three cars side by side with the best value in each row highlighted, in a link anyone can open), and reviews and trust (customers rate a completed trip overall and on four aspects within 30 days, dealers reply publicly, and every car and dealership shows its ratings, reviews and response numbers on a public dealership page), and the complete dealer dashboard (an Overview with requests, today's pickups and returns, utilisation, earnings against last month, rating and alerts; a fleet calendar where dragging across free days blocks them; and earnings by month, by car and by payment method with a CSV download). The admin panel is next. See [Roadmap](#roadmap).
+> **Status:** in active development. Phases 0-15 are complete: tooling, shared rules, database, server core, auth, the client foundation (design system, layouts, login and sign-up), and dealership and vehicle management (onboarding, dealership profile, fleet table, five-step car form), and photo upload (up to 10 per car, resized to three WebP sizes, reorder, cover, iPhone HEIC converted in the browser), search and car detail (home search, filters and sorting in the URL, trip totals on every card, availability calendar and live price breakdown), and booking and checkout (instant or request bookings, simulated card or cash at pickup, no double bookings even under concurrent requests, confirmation and a printable receipt), and the booking lifecycle (dealers accept or decline requests within 24 hours, mark pickup and return with odometer readings and an extra-km charge, customers cancel free until 24 hours before pickup, unanswered requests expire automatically with the card refunded, and every booking has a timeline), and in-app notifications (a bell with an unread count that refreshes every 30 seconds, written in the same transaction as the change it reports), and favourites and compare (a heart on every card and car page with a Saved cars page, and up to three cars side by side with the best value in each row highlighted, in a link anyone can open), and reviews and trust (customers rate a completed trip overall and on four aspects within 30 days, dealers reply publicly, and every car and dealership shows its ratings, reviews and response numbers on a public dealership page), and the complete dealer dashboard (an Overview with requests, today's pickups and returns, utilisation, earnings against last month, rating and alerts; a fleet calendar where dragging across free days blocks them; and earnings by month, by car and by payment method with a CSV download), and the admin panel (search users and listings, suspend or reactivate an account, which signs it out everywhere at once, and remove a listing, which cancels its open bookings with refunds and tells the customers and the dealer). The quality pass is next. See [Roadmap](#roadmap).
 
 ---
 
@@ -36,7 +36,7 @@ Renting from a small dealer usually means phone calls, WhatsApp photos, prices t
 
 **Admins**
 
-- Suspend or reactivate users and remove listings.
+- Search every user and listing, suspend or reactivate accounts (a suspension ends every session at once) and remove listings (open bookings are cancelled and refunded, and everyone affected is told).
 
 **Out of scope:** real payments, email/SMS, maps, chat, multiple currencies, native apps and hourly rentals.
 
@@ -224,8 +224,8 @@ Interactive elements carry stable `id`, `name` and `data-testid` attributes, rea
 | 12  | Favourites and compare                                  | ✅ Done |
 | 13  | Reviews, ratings and trust                              | ✅ Done |
 | 14  | Dealer dashboard                                        | ✅ Done |
-| 15  | Admin panel                                             | Next    |
-| 16  | Quality pass: performance, accessibility, load tests    |         |
+| 15  | Admin panel                                             | ✅ Done |
+| 16  | Quality pass: performance, accessibility, load tests    | Next    |
 | 17  | Docker                                                  |         |
 
 ## Author

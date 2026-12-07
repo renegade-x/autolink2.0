@@ -3,9 +3,9 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import { USER_STATUS } from '@autolink/shared';
+import { ERROR_CODES, ROLES, USER_STATUS } from '@autolink/shared';
 
-import { notFound, unprocessable } from '../../lib/AppError.js';
+import { forbidden, notFound, unprocessable } from '../../lib/AppError.js';
 import { detectImageType, toAvatarWebp } from '../../lib/images.js';
 import { hashPassword, verifyPassword } from '../../lib/passwords.js';
 import { replaceStoredFile } from '../../lib/storage.js';
@@ -108,4 +108,19 @@ export async function changeAvatar(userId, file) {
   });
   if (!user) throw notFound('User not found.');
   return user;
+}
+
+/**
+ * PATCH /admin/users/:id/status: suspends or reactivates an account. Any change
+ * ends the user's sessions. Admin accounts (the caller's own included) are off limits.
+ * @param {string} userId
+ * @param {'active' | 'suspended'} status
+ * @returns {Promise<User>}
+ */
+export async function setUserStatus(userId, status) {
+  const user = await getUser(userId);
+  if (user.role === ROLES.ADMIN) {
+    throw forbidden('Admin accounts cannot be suspended here.', ERROR_CODES.ADMIN_ACCOUNT);
+  }
+  return (await repo.updateStatus(userId, status)) ?? user;
 }

@@ -7,8 +7,10 @@ import {
   FUEL_TYPES,
   PAYMENT_METHOD_VALUES,
   PAYMENT_STATUS_VALUES,
+  ROLE_VALUES,
   RULE_KEYS,
   TRANSMISSIONS,
+  USER_STATUSES,
   VEHICLE_CATEGORIES,
 } from './constants.js';
 
@@ -80,4 +82,15 @@ export const PAYMENT_STATUS_LABELS = labelsFor(PAYMENT_STATUS_VALUES, {
   due_at_pickup: 'Due at pickup',
   refunded: 'Refunded',
   void: 'Void',
+});
+
+export const ROLE_LABELS = labelsFor(ROLE_VALUES, {
+  customer: 'Customer',
+  dealer: 'Dealer',
+  admin: 'Admin',
+});
+
+export const USER_STATUS_LABELS = labelsFor(USER_STATUSES, {
+  active: 'Active',
+  suspended: 'Suspended',
 });
