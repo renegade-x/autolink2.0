@@ -139,6 +139,8 @@ export const LIMITS = Object.freeze({
   FULL_NAME: { min: 2, max: 50 },
   EMAIL_MAX: 254,
   PASSWORD: { min: 8, max: 64 },
+  /** Admin accounts (npm run admin:create) hold more power, so a longer minimum. */
+  ADMIN_PASSWORD_MIN: 12,
   PHONE_DIGITS: { min: 10, max: 15 },
   BUSINESS_NAME: { min: 2, max: 80 },
   ADDRESS_LINE: { min: 5, max: 160 },

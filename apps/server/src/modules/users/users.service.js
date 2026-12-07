@@ -3,7 +3,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import { ERROR_CODES, ROLES, USER_STATUS } from '@autolink/shared';
+import { adminAccountSchema, ERROR_CODES, ROLES, USER_STATUS } from '@autolink/shared';
 
 import { forbidden, notFound, unprocessable } from '../../lib/AppError.js';
 import { detectImageType, toAvatarWebp } from '../../lib/images.js';
@@ -45,6 +45,23 @@ export async function resolveSession({ userId, tokenVersion }) {
  */
 export async function registerUser({ password, ...fields }, client) {
   return repo.insertUser({ ...fields, passwordHash: await hashPassword(password) }, client);
+}
+
+/**
+ * Creates an admin account (npm run admin:create, SECURITY_AUDIT S1). The seed is the only
+ * other way to make an admin, and it refuses production.
+ * @param {{ fullName: string, email: string, password: string }} input
+ * @throws {import("../../lib/AppError.js").AppError} 422 VALIDATION_ERROR, or 409 when the email is taken
+ */
+export async function createAdminAccount(input) {
+  const parsed = adminAccountSchema.safeParse(input);
+  if (!parsed.success) {
+    throw unprocessable(
+      'Check the admin details.',
+      parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+    );
+  }
+  return registerUser({ ...parsed.data, role: ROLES.ADMIN });
 }
 
 /**

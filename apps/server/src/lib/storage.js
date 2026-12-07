@@ -2,13 +2,31 @@
  * File storage behind a small interface (ARCHITECTURE 6.7): local disk now,
  * object storage later by swapping this file only.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { getEnv } from '../config/env.js';
 import { logger } from './logger.js';
 
 export const UPLOADS_URL_PREFIX = '/uploads/';
+
+/**
+ * Creates the upload folder if needed and checks the API can write to it, so a missing
+ * or read-only volume stops the start-up instead of failing every photo upload (S6).
+ * @param {string} dir
+ * @throws {Error} when the folder cannot be created or written
+ */
+export async function assertUploadDirWritable(dir) {
+  try {
+    await mkdir(dir, { recursive: true });
+    await access(dir, constants.W_OK);
+  } catch (error) {
+    throw new Error(`UPLOAD_DIR ${dir} is not writable (${error.code ?? error.message}).`, {
+      cause: error,
+    });
+  }
+}
 
 /** Keys are relative POSIX paths of plain segments: no "..", no absolute paths. */
 const SAFE_KEY = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/;

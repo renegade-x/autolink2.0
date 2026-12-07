@@ -8,11 +8,18 @@
 @import '@fontsource-variable/manrope';
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #0e0e10;
+  /* Home hero behind the cut-out car photo: black in Nero, white in Ivory. */
+  --color-hero: var(--color-bg);
+  /* Hero backdrop behind the car: dot grid, drifting specks, spotlight and floor glow. */
+  --color-hero-dot: rgba(245, 243, 238, 0.12);
+  --color-hero-speck: rgba(245, 243, 238, 0.55);
+  --color-hero-glow: rgba(245, 243, 238, 0.1);
   --color-surface-1: #17171a;
   --color-surface-2: #202024;
   --color-surface-3: #2a2a2f;
@@ -63,6 +70,11 @@
 [data-theme='light'] {
   color-scheme: light;
   --color-bg: #f7f5f0;
+  --color-hero: #ffffff;
+  --color-hero-dot: rgba(22, 22, 26, 0.13);
+  --color-hero-speck: rgba(22, 22, 26, 0.3);
+  /* Warm studio shade behind the car, so it does not sit on flat white. */
+  --color-hero-glow: rgba(40, 34, 24, 0.16);
   --color-surface-1: #ffffff;
   --color-surface-2: #efece5;
   --color-surface-3: #e6e2d9;
@@ -91,6 +103,7 @@
   [data-theme] {
     color-scheme: light;
     --color-bg: #ffffff;
+    --color-hero: #ffffff;
     --color-surface-1: #ffffff;
     --color-surface-2: #ffffff;
     --color-surface-3: #efece5;
@@ -114,6 +127,10 @@
  */
 @theme inline {
   --color-bg: var(--color-bg);
+  --color-hero: var(--color-hero);
+  --color-hero-dot: var(--color-hero-dot);
+  --color-hero-speck: var(--color-hero-speck);
+  --color-hero-glow: var(--color-hero-glow);
   --color-surface-1: var(--color-surface-1);
   --color-surface-2: var(--color-surface-2);
   --color-surface-3: var(--color-surface-3);
@@ -186,6 +203,7 @@
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
   --animate-fade-in: fade-in var(--duration-base) var(--ease-out-soft);
   --animate-sheet-up: sheet-up var(--duration-slow) var(--ease-out-soft);
+  --animate-hero-drift: hero-drift 90s linear infinite;
 
   @keyframes pulse-soft {
     50% {
@@ -200,6 +218,12 @@
   @keyframes sheet-up {
     from {
       transform: translateY(100%);
+    }
+  }
+  /* One speck tile (32rem) per loop, so the drift never jumps. */
+  @keyframes hero-drift {
+    to {
+      transform: translateY(-32rem);
     }
   }
 }
@@ -252,6 +276,68 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Home hero backdrop (DESIGN_SYSTEM 6). Fades out away from the car. */
+@utility hero-fade-mask {
+  mask-image: radial-gradient(ellipse 70% 80% at 68% 42%, black 20%, transparent 80%);
+}
+
+@utility hero-dots {
+  background-image: radial-gradient(var(--color-hero-dot) 0.0625rem, transparent 0.09375rem);
+  background-size: 1.5rem 1.5rem;
+}
+
+/* Two speck tiles (32rem and 16rem) that both loop on a 32rem drift. */
+@utility hero-specks {
+  height: calc(100% + 32rem);
+  background-image:
+    radial-gradient(circle at 8% 12%, var(--color-hero-speck) 0.06rem, transparent 0.1rem),
+    radial-gradient(circle at 27% 64%, var(--color-hero-speck) 0.08rem, transparent 0.12rem),
+    radial-gradient(circle at 46% 31%, var(--color-hero-speck) 0.05rem, transparent 0.09rem),
+    radial-gradient(circle at 63% 83%, var(--color-hero-speck) 0.07rem, transparent 0.11rem),
+    radial-gradient(circle at 81% 22%, var(--color-hero-speck) 0.06rem, transparent 0.1rem),
+    radial-gradient(circle at 92% 57%, var(--color-hero-speck) 0.09rem, transparent 0.14rem),
+    radial-gradient(circle at 15% 44%, var(--color-hero-speck) 0.04rem, transparent 0.08rem),
+    radial-gradient(circle at 38% 92%, var(--color-hero-speck) 0.04rem, transparent 0.08rem),
+    radial-gradient(circle at 55% 8%, var(--color-hero-speck) 0.04rem, transparent 0.08rem),
+    radial-gradient(circle at 74% 47%, var(--color-hero-speck) 0.04rem, transparent 0.08rem);
+  background-size:
+    32rem 32rem,
+    32rem 32rem,
+    32rem 32rem,
+    32rem 32rem,
+    32rem 32rem,
+    32rem 32rem,
+    16rem 16rem,
+    16rem 16rem,
+    16rem 16rem,
+    16rem 16rem;
+}
+
+@utility hero-spotlight {
+  background: radial-gradient(closest-side, var(--color-hero-glow), transparent);
+}
+
+/*
+ * The rear of the car dissolves into a horizontal motion blur instead of fading out, which
+ * in Ivory turned its dark glass and sills a muddy grey. The sharp car fades out to the left;
+ * a blurred copy (SVG filter in HeroPhoto) shows through, inside a frame larger than the car
+ * so the mask can soften every edge of the blur (left, top and bottom) instead of clipping it.
+ */
+@utility hero-car-fade {
+  mask-image: linear-gradient(to right, transparent 20%, black 55%);
+}
+
+@utility hero-motion-blur {
+  filter: url(#hero-motion-blur);
+}
+
+@utility hero-motion-frame {
+  mask-image:
+    linear-gradient(to right, transparent 4%, black 32%, black 36%, transparent 68%),
+    linear-gradient(to bottom, transparent 10%, black 34%, black 66%, transparent 90%);
+  mask-composite: intersect;
 }
 
 /* Keep toasts clear of the mobile bottom nav while it is shown (below lg). */

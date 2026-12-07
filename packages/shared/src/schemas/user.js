@@ -58,3 +58,13 @@ export const passwordChangeSchema = z.object({
 
 /** @typedef {z.infer<typeof profileUpdateSchema>} ProfileUpdateInput */
 /** @typedef {z.infer<typeof passwordChangeSchema>} PasswordChangeInput */
+
+/** The first admin and any later one, created from the command line (npm run admin:create). */
+export const adminAccountSchema = z.object({
+  fullName: fullNameSchema,
+  email: emailSchema,
+  password: passwordSchema.min(
+    LIMITS.ADMIN_PASSWORD_MIN,
+    `Admin passwords must be at least ${LIMITS.ADMIN_PASSWORD_MIN} characters.`,
+  ),
+});

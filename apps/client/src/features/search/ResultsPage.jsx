@@ -11,7 +11,13 @@ import { CompareTray } from '../compare/CompareTray.jsx';
 import { CarGrid } from './CarGrid.jsx';
 import { FilterBar } from './FilterBar.jsx';
 import { SearchPanel } from './SearchPanel.jsx';
-import { readSearch, searchToParams, withoutFilters } from './searchParams.js';
+import {
+  emptyResultsReset,
+  readSearch,
+  searchToParams,
+  withoutCityOrDates,
+  withoutFilters,
+} from './searchParams.js';
 import { useVehicleSearch } from './useCatalogue.js';
 
 const SORT_OPTIONS = [
@@ -31,6 +37,22 @@ function summaryOf(state) {
   ].join(' · ');
 }
 
+/** The empty state's way out, matching what made the results empty. */
+const RESETS = {
+  filters: { label: 'Clear filters', next: withoutFilters, hint: () => 'Try fewer filters.' },
+  search: { label: 'Show all cars', next: withoutCityOrDates, hint: searchHint },
+};
+
+/** Why a search with no filters found nothing: the city, the dates, or both. */
+function searchHint(state) {
+  const dates = Boolean(state.from && state.to);
+  if (state.city && dates) {
+    return `No cars are free in ${state.city} on those dates. Try other dates or another city.`;
+  }
+  if (state.city) return `No cars are listed in ${state.city} yet. Try another city.`;
+  return 'No cars are free on those dates. Try other dates.';
+}
+
 /** "24 cars" / "1 car" */
 const countLabel = (total) => `${total} ${total === 1 ? 'car' : 'cars'}`;
 
@@ -46,6 +68,7 @@ export function ResultsPage() {
   /** A change to the search or a filter starts again at page 1. */
   const update = (patch) => go({ ...state, ...patch, page: 1 });
   const clearFilters = () => go(withoutFilters(state));
+  const reset = RESETS[emptyResultsReset(state)];
 
   const total = search.data?.total ?? 0;
   const pageCount = Math.ceil(total / (search.data?.pageSize ?? PAGINATION.DEFAULT_PAGE_SIZE));
@@ -121,12 +144,14 @@ export function ResultsPage() {
           <EmptyState
             icon={SearchX}
             title="No cars match"
-            description="Try other dates or fewer filters."
+            description={reset ? reset.hint(state) : 'No cars are listed yet. Check back soon.'}
             data-testid="results-empty"
             action={
-              <Button onClick={clearFilters} data-testid="results-reset">
-                Clear filters
-              </Button>
+              reset && (
+                <Button onClick={() => go(reset.next(state))} data-testid="results-reset">
+                  {reset.label}
+                </Button>
+              )
             }
           />
         }

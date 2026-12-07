@@ -2,7 +2,6 @@ import { CATEGORY_LABELS, VEHICLE_CATEGORIES } from '@autolink/shared';
 import { ArrowRight, BadgeCheck, CalendarX, ReceiptText, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
-import { OutlineCar } from '../../components/layout/OutlineCar.jsx';
 import { Button, EyebrowRule } from '../../components/ui/index.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { homeForRole } from '../auth/redirects.js';
@@ -11,6 +10,7 @@ import { CarGrid } from '../search/CarGrid.jsx';
 import { SearchPanel } from '../search/SearchPanel.jsx';
 import { searchToParams } from '../search/searchParams.js';
 import { useVehicleSearch } from '../search/useCatalogue.js';
+import { HeroPhoto } from './HeroPhoto.jsx';
 
 const TOP_RATED = { sort: 'rating', page: 1, pageSize: 4 };
 
@@ -59,15 +59,12 @@ function Hero() {
   return (
     <section
       aria-labelledby="home-title"
-      className="relative isolate border-b border-hairline bg-surface-1"
+      className="relative isolate border-b border-hairline bg-hero"
     >
-      {/* Artwork clipped on its own, so the search popovers can overflow the hero. */}
-      <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <OutlineCar className="absolute -right-24 bottom-24 hidden max-w-4xl text-accent-fg opacity-60 lg:block" />
-        <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/90 to-transparent" />
-      </div>
-      <div className="mx-auto flex w-full max-w-content flex-col gap-10 px-5 pt-16 pb-10 md:px-8 lg:pt-28">
-        <div className="flex max-w-2xl flex-col gap-6">
+      {/* Photo clipped on its own, so the search popovers can overflow the hero. */}
+      <HeroPhoto />
+      <div className="mx-auto flex w-full max-w-content flex-col gap-10 px-5 pt-6 pb-10 md:px-8 lg:pt-28">
+        <div className="hero-text-halo flex max-w-2xl flex-col gap-6">
           <p className="eyebrow flex items-center gap-3">
             <EyebrowRule />
             Car rental from trusted dealerships

@@ -6,20 +6,25 @@ import path from 'node:path';
 import { runner } from 'node-pg-migrate';
 import { Client } from 'pg';
 
+import { isLocalDatabase } from './ssl.js';
+
 export const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '../../../../db/migrations');
 export const MIGRATIONS_TABLE = 'pgmigrations';
 
-/** Hosts a destructive reset may touch: this machine only. */
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
-
 /**
  * Runs migrations up (all pending) or down (one by default).
- * @param {{ databaseUrl: string, direction?: 'up' | 'down', count?: number, log?: (msg: string) => void }} options
+ * @param {{ databaseUrl: string, ssl?: false | import('node:tls').ConnectionOptions, direction?: 'up' | 'down', count?: number, log?: (msg: string) => void }} options
  * @returns {Promise<{ name: string }[]>} migrations that ran
  */
-export function runMigrations({ databaseUrl, direction = 'up', count, log = () => {} }) {
+export function runMigrations({
+  databaseUrl,
+  ssl = false,
+  direction = 'up',
+  count,
+  log = () => {},
+}) {
   return runner({
-    databaseUrl,
+    databaseUrl: { connectionString: databaseUrl, ssl },
     dir: MIGRATIONS_DIR,
     migrationsTable: MIGRATIONS_TABLE,
     direction,
@@ -43,7 +48,8 @@ export function assertSafeToReset(databaseUrl, env = process.env) {
     throw new Error('Refusing to reset or seed: NODE_ENV is production.');
   }
   const { hostname, pathname } = new URL(databaseUrl);
-  if (!LOCAL_HOSTS.has(hostname)) {
+  // Destructive operations may touch this machine only.
+  if (!isLocalDatabase(databaseUrl)) {
     throw new Error(`Refusing to reset or seed a non-local database (host "${hostname}").`);
   }
   return decodeURIComponent(pathname.slice(1));
@@ -73,8 +79,15 @@ export async function dropAllObjects(databaseUrl) {
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
-    await client.query('DROP SCHEMA public CASCADE');
+    // One transaction, so an interrupted reset never leaves the database without a schema;
+    // IF EXISTS repairs one that an older, interrupted run left that way (bug B23).
+    await client.query('BEGIN');
+    await client.query('DROP SCHEMA IF EXISTS public CASCADE');
     await client.query('CREATE SCHEMA public');
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
   } finally {
     await client.end();
   }

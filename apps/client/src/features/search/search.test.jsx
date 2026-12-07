@@ -283,4 +283,35 @@ describe('ResultsPage', () => {
     expect(router.state.location.search).toContain('city=Lahore');
     expect(await screen.findByTestId('car-card-c1')).toBeTruthy();
   });
+
+  it('offers a reset that does something when no filters are on (bug B25)', async () => {
+    const from = addDaysToDate(todayInKarachi(), 2);
+    const to = addDaysToDate(todayInKarachi(), 4);
+    mockSearch((params) =>
+      params.get('city')
+        ? { items: [], page: 1, pageSize: 12, total: 0 }
+        : { items: [card('c1')], page: 1, pageSize: 12, total: 1 },
+    );
+    const { router } = renderWithApp(routes, {
+      path: `/cars?city=Multan&from=${from}&to=${to}&driver=driver`,
+      user: null,
+    });
+
+    // The empty result comes from the city and dates, so "Clear filters" would change nothing.
+    expect(await screen.findByTestId('results-empty')).toBeTruthy();
+    expect(screen.queryByTestId('filter-clear-all')).toBeNull();
+    const reset = screen.getByTestId('results-reset');
+    expect(reset.textContent).toBe('Show all cars');
+
+    await userEvent.click(reset);
+    await waitFor(() => expect(router.state.location.search).toBe('?driver=driver'));
+    expect(await screen.findByTestId('car-card-c1')).toBeTruthy();
+  });
+
+  it('shows no reset when nothing is set to clear', async () => {
+    mockSearch(() => ({ items: [], page: 1, pageSize: 12, total: 0 }));
+    renderWithApp(routes, { path: '/cars', user: null });
+    expect(await screen.findByTestId('results-empty')).toBeTruthy();
+    expect(screen.queryByTestId('results-reset')).toBeNull();
+  });
 });

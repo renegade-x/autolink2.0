@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Dialog } from '../../components/ui/Dialog.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
+import { cn } from '../../lib/cn.js';
 import { PHOTO_SIZES, srcSet } from '../../lib/images.js';
 
 /** @param {{ photos: any[], start: number, title: string, onClose: () => void }} props */
@@ -71,7 +72,7 @@ function Tile({ photo, index, title, onOpen, large = false }) {
       <img
         src={photo.urls[large ? 1600 : 800]}
         srcSet={srcSet(photo.urls)}
-        sizes={large ? '(min-width: 64rem) 52rem, 100vw' : PHOTO_SIZES.card}
+        sizes={large ? '(min-width: 64rem) 46rem, 100vw' : PHOTO_SIZES.card}
         alt={index === 0 ? title : ''}
         loading={index === 0 ? 'eager' : 'lazy'}
         fetchPriority={index === 0 ? 'high' : undefined}
@@ -94,8 +95,13 @@ export function Gallery({ photos, title }) {
   const side = rest.slice(0, 2);
   return (
     <div className="relative" data-testid="gallery">
-      <div className="grid gap-3 lg:grid-cols-3 lg:grid-rows-2">
-        <div className="aspect-4/3 lg:col-span-2 lg:row-span-2 lg:aspect-auto">
+      <div className={cn('grid gap-3 lg:grid-cols-3', side.length > 0 && 'lg:grid-rows-2')}>
+        <div
+          className={cn(
+            'aspect-4/3',
+            side.length > 0 ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : 'lg:col-span-3',
+          )}
+        >
           <Tile photo={cover} index={0} title={title} onOpen={setViewerAt} large />
         </div>
         {side.map((photo, i) => (

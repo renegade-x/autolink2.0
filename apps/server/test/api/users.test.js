@@ -10,6 +10,7 @@ import { getEnv } from '../../src/config/env.js';
 import { truncateAllTables } from '../../src/db/migrate.js';
 import { closePool } from '../../src/db/pool.js';
 import { SESSION_COOKIE } from '../../src/lib/session.js';
+import { createAdminAccount } from '../../src/modules/users/index.js';
 import { agentFor, parseSetCookie, signedInAgent, TEST_PASSWORD } from '../helpers/api.js';
 import { connectTestDb } from '../helpers/db.js';
 
@@ -205,5 +206,35 @@ describe('POST /api/users/me/avatar', () => {
       .post('/api/users/me/avatar')
       .attach('photo', await png(), 'me.png')
       .expect(422);
+  });
+});
+
+describe('createAdminAccount (npm run admin:create, S1)', () => {
+  const details = {
+    fullName: 'Sana Iqbal',
+    email: 'Sana@AutoLink.test',
+    password: 'long-enough-pw-1',
+  };
+
+  it('creates an admin who can sign in', async () => {
+    const admin = await createAdminAccount(details);
+    expect(admin).toMatchObject({ role: 'admin', email: 'sana@autolink.test' });
+    await agentFor(app)
+      .post('/api/auth/login')
+      .send({ email: details.email, password: details.password })
+      .expect(200);
+  });
+
+  it('asks admins for 12+ characters', async () => {
+    await expect(createAdminAccount({ ...details, password: 'short-pw-1' })).rejects.toMatchObject({
+      status: 422,
+      details: [{ path: 'password', message: 'Admin passwords must be at least 12 characters.' }],
+    });
+  });
+
+  it('refuses an email that is already taken', async () => {
+    await createAdminAccount(details);
+    // The script maps this through mapDbError, like the API's error handler (409).
+    await expect(createAdminAccount(details)).rejects.toMatchObject({ code: '23505' });
   });
 });

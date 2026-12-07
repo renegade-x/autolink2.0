@@ -114,6 +114,10 @@ describe('production: built client', () => {
   // Over the 1 kB compression threshold, so gzip can be checked.
   const html = `<!doctype html><title>AutoLink</title><main>${'AutoLink '.repeat(200)}</main>`;
   writeFileSync(path.join(dist, 'index.html'), html);
+  writeFileSync(
+    path.join(dist, 'home.html'),
+    html.replace('</title>', '</title><link rel="preload">'),
+  );
   writeFileSync(path.join(dist, 'assets', 'app-abc123.js'), 'console.log(1)');
   const prodApp = createApp({ env: { ...getEnv(), isProduction: true }, clientDist: dist });
 
@@ -127,6 +131,14 @@ describe('production: built client', () => {
       .expect('Content-Type', /html/);
     expect(res.text).toContain('<title>AutoLink</title>');
     expect(res.headers['cache-control']).toBe('no-cache');
+  });
+
+  it('sends the home page with its photo preload, and other pages without it', async () => {
+    const home = await request(prodApp).get('/?city=Lahore').set('Accept', 'text/html').expect(200);
+    expect(home.text).toContain('<link rel="preload">');
+    expect(home.headers['cache-control']).toBe('no-cache');
+    const other = await request(prodApp).get('/cars').set('Accept', 'text/html').expect(200);
+    expect(other.text).not.toContain('preload');
   });
 
   it('gzips responses for clients that accept it', async () => {
@@ -162,5 +174,17 @@ describe('production: built client', () => {
   it('does not serve the client in development', async () => {
     const devApp = createApp({ env: { ...getEnv(), isProduction: false }, clientDist: dist });
     await request(devApp).get('/cars/some-id').set('Accept', 'text/html').expect(404);
+  });
+});
+
+describe('trust proxy (S2)', () => {
+  it('believes X-Forwarded-For only from as many proxies as TRUST_PROXY says', () => {
+    /** Express's compiled check: is the hop at `index` a proxy we trust? */
+    const trusts = (trustProxy, index) =>
+      createApp({ env: { ...getEnv(), trustProxy } }).get('trust proxy fn')('10.0.0.1', index);
+    expect(trusts(0, 0)).toBe(false);
+    expect(trusts(1, 0)).toBe(true);
+    expect(trusts(1, 1)).toBe(false);
+    expect(trusts(2, 1)).toBe(true);
   });
 });

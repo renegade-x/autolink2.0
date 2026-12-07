@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { createLocalStorage } from '../../src/lib/storage.js';
+import { assertUploadDirWritable, createLocalStorage } from '../../src/lib/storage.js';
 
 const root = await mkdtemp(path.join(tmpdir(), 'autolink-storage-'));
 const storage = createLocalStorage(root);
@@ -37,4 +37,20 @@ describe('local storage', () => {
       expect(storage.keyFromUrl(url)).toBeNull();
     },
   );
+});
+
+describe('assertUploadDirWritable (S6)', () => {
+  it('creates a missing folder', async () => {
+    const dir = path.join(root, 'new', 'uploads');
+    await assertUploadDirWritable(dir);
+    expect(existsSync(dir)).toBe(true);
+  });
+
+  it('fails with the folder in the message when it cannot be created', async () => {
+    const file = path.join(root, 'a-file');
+    await storage.save('a-file', Buffer.from('x'));
+    await expect(assertUploadDirWritable(path.join(file, 'uploads'))).rejects.toThrow(
+      /^UPLOAD_DIR .*a-file.uploads is not writable/,
+    );
+  });
 });

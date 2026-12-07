@@ -78,3 +78,24 @@ export function withoutFilters(state) {
     sort: state.sort,
   };
 }
+
+/**
+ * The broadest search: every city and any dates, keeping only the rental kind and sort.
+ * @param {SearchState} state
+ */
+export function withoutCityOrDates(state) {
+  return { driver: state.driver, sort: state.sort };
+}
+
+/**
+ * What the "no cars match" reset can do: clear the filters when any are on, else widen
+ * the city and dates when either is set, else nothing (bug B25: the button used to say
+ * "Clear filters" and do nothing when the city or dates were the reason).
+ * @param {SearchState} state
+ * @returns {'filters' | 'search' | null}
+ */
+export function emptyResultsReset(state) {
+  if (activeFilterCount(state) > 0) return 'filters';
+  if (state.city || state.from || state.to) return 'search';
+  return null;
+}

@@ -31,15 +31,19 @@ function Badges({ greatDeal, instantBook }) {
 function Price({ car, testId }) {
   if (car.quote) {
     return (
-      <p className="flex flex-col items-end leading-tight" data-testid={testId}>
-        <span className="text-lg font-bold tabular">{formatPKR(car.quote.total)}</span>
+      <p className="flex shrink-0 flex-col items-end leading-tight" data-testid={testId}>
+        <span className="text-lg font-bold whitespace-nowrap tabular">
+          {formatPKR(car.quote.total)}
+        </span>
         <span className="text-meta text-fg-muted">total for {formatDays(car.quote.days)}</span>
       </p>
     );
   }
   return (
-    <p className="flex flex-col items-end leading-tight" data-testid={testId}>
-      <span className="text-lg font-bold tabular">{formatPKR(car.pricePerDay)}</span>
+    <p className="flex shrink-0 flex-col items-end leading-tight" data-testid={testId}>
+      <span className="text-lg font-bold whitespace-nowrap tabular">
+        {formatPKR(car.pricePerDay)}
+      </span>
       <span className="text-meta text-fg-muted">per day</span>
     </p>
   );

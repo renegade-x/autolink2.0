@@ -29,6 +29,7 @@
     "db:seed:load": "node --env-file-if-exists=.env scripts/db-seed-load.js",
     "db:backup": "node --env-file-if-exists=.env scripts/db-backup.js",
     "db:restore": "node --env-file-if-exists=.env scripts/db-restore.js",
+    "admin:create": "node --env-file-if-exists=.env scripts/admin-create.js",
     "loadtest": "node scripts/load-test.js",
     "lighthouse": "node scripts/lighthouse.js"
   },

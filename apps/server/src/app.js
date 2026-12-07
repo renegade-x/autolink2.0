@@ -67,9 +67,12 @@ function serveClient(app, distDir) {
   );
   // An old page asking for a chunk from an earlier build gets a 404, not HTML.
   app.use('/assets', notFound);
+  // The home page has its own copy of index.html that preloads the hero photo (vite/homeHeroPreload.js).
+  const homePage = existsSync(path.join(distDir, 'home.html')) ? 'home.html' : 'index.html';
   app.get('/{*path}', (req, res, next) => {
     if (!req.accepts('html')) return next();
-    res.set('Cache-Control', 'no-cache').sendFile(path.join(distDir, 'index.html'));
+    const page = req.path === '/' ? homePage : 'index.html';
+    res.set('Cache-Control', 'no-cache').sendFile(path.join(distDir, page));
   });
 }
 
@@ -84,8 +87,9 @@ export function createApp({ env = getEnv(), clientDist = CLIENT_DIST } = {}) {
   registerNotifications();
   const app = express();
   app.disable('x-powered-by');
-  // Respect X-Forwarded-* from one proxy hop (Docker / hosting), for rate limits by IP.
-  app.set('trust proxy', 1);
+  // How many proxies' X-Forwarded-For to believe, so rate limits key on the real client IP.
+  // Too many lets clients spoof their IP; too few makes every user share the proxy's (S2).
+  app.set('trust proxy', env.trustProxy);
 
   app.use(requestId);
   app.use(httpLogger);

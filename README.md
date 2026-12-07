@@ -174,8 +174,19 @@ The API checks every variable in `.env` at start-up and exits with a list of wha
 | `npm run loadtest`, `lighthouse`          | API load tests (production server on :4000) and Lighthouse page audits       |
 | `npm run db:backup`                       | Database dump and a copy of `uploads/` into `backups/<stamp>`                |
 | `npm run db:restore -- <stamp>`           | Restores that backup (refuses to run in production)                          |
+| `npm run admin:create`                    | Creates an admin account (asks on the terminal; works in production)         |
 
 Backups use `pg_dump` and `psql`. If they are not on your PATH, set `PG_BIN` in `.env` to PostgreSQL's `bin` folder (for example `C:\Program Files\PostgreSQL\17\bin`).
+
+## Deploying
+
+The seed never runs in production, so set up a live server like this:
+
+1. Use `NODE_ENV=production`, a new random `JWT_SECRET`, and `TRUST_PROXY` set to the number of proxies (load balancer, CDN) in front of the API. Without it, rate limits ignore `X-Forwarded-For`.
+2. Connect to PostgreSQL over TLS. `DATABASE_SSL` defaults to `verify-full` for a remote database in production; add `DATABASE_CA_FILE` if your provider uses its own certificate authority. Do not put `sslmode` in `DATABASE_URL`.
+3. Give the API a role that can only read and write rows (`DATABASE_URL`), and run `npm run db:migrate` as the schema owner (`MIGRATION_DATABASE_URL`). The SQL is in `db/roles.example.sql`.
+4. Put `UPLOAD_DIR` on a persistent volume. The server refuses to start if it cannot write there. Back it up along with the database (`npm run db:backup` copies both).
+5. Create the first admin with `npm run admin:create`.
 
 ## Testing
 

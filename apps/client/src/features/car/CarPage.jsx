@@ -1,4 +1,5 @@
 import { addDaysToDate, LIMITS, todayInKarachi, vehicleTitle } from '@autolink/shared';
+import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { ErrorState, LoadingRegion, RatingStars, Skeleton } from '../../components/ui/index.js';
@@ -47,8 +48,21 @@ export function CarPage() {
   const title = vehicle.data ? vehicleTitle(vehicle.data) : 'Car';
   useDocumentTitle(title);
 
-  const onTripChange = (patch) =>
-    setParams(searchToParams({ ...trip, ...patch }), { replace: true });
+  // The URL only keeps whole ranges (readSearch drops a lone pickup date), so the first
+  // click of a range waits here until the return date is picked (bug B22).
+  const [pendingFrom, setPendingFrom] = useState();
+  const pickerTrip = pendingFrom ? { ...trip, from: pendingFrom, to: undefined } : trip;
+
+  const onTripChange = (patch) => {
+    if (patch.from && !patch.to && 'to' in patch) {
+      setPendingFrom(patch.from);
+      return;
+    }
+    setPendingFrom(undefined);
+    // An in-page change, not a new page: without preventScrollReset the router scrolls to
+    // the top on every date click, closing the picker under the pointer (bug B20).
+    setParams(searchToParams({ ...trip, ...patch }), { replace: true, preventScrollReset: true });
+  };
 
   if (vehicle.isError && isApiError(vehicle.error) && vehicle.error.status === 404) {
     return <NotFoundPage />;
@@ -60,9 +74,14 @@ export function CarPage() {
       {vehicle.isError && <ErrorState testId="car-error" onRetry={() => vehicle.refetch()} />}
       {vehicle.data && (
         <>
-          <Gallery photos={vehicle.data.images} title={title} />
-          <div className="grid gap-10 lg:grid-cols-3">
-            <div className="flex flex-col gap-8 lg:col-span-2">
+          {/*
+           * Reading order: photos and title, booking card, then the details. Below lg the card
+           * comes right after the specs instead of after the reviews (B24); from lg it moves to
+           * the side column beside the gallery (B21) and stays in view while scrolling.
+           */}
+          <div className="grid gap-8 lg:grid-cols-3 lg:grid-rows-[auto_1fr] lg:gap-x-10">
+            <div className="flex flex-col gap-8 lg:col-span-2" data-testid="car-main">
+              <Gallery photos={vehicle.data.images} title={title} />
               <header className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-4">
                   <h1 className="heading text-h1-sm md:text-h1" data-testid="car-title">
@@ -78,6 +97,19 @@ export function CarPage() {
                 </p>
                 <SpecChips vehicle={vehicle.data} />
               </header>
+            </div>
+            <div
+              className="lg:sticky lg:top-24 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:self-start"
+              data-testid="car-booking"
+            >
+              <BookingCard
+                vehicle={vehicle.data}
+                trip={pickerTrip}
+                onTripChange={onTripChange}
+                unavailable={availability.data?.unavailable ?? []}
+              />
+            </div>
+            <div className="flex flex-col gap-8 lg:col-span-2" data-testid="car-details">
               {vehicle.data.description && (
                 <DetailSection id="car-about" title="About this car">
                   <p className="max-w-prose whitespace-pre-line text-fg-muted">
@@ -97,14 +129,6 @@ export function CarPage() {
               <DetailSection id="car-dealer-title" title="Dealership">
                 <DealerCard dealership={vehicle.data.dealership} />
               </DetailSection>
-            </div>
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <BookingCard
-                vehicle={vehicle.data}
-                trip={trip}
-                onTripChange={onTripChange}
-                unavailable={availability.data?.unavailable ?? []}
-              />
             </div>
           </div>
           <section aria-labelledby="car-similar" className="flex flex-col gap-6">

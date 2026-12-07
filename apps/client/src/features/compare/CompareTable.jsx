@@ -9,8 +9,9 @@ import { COMPARE_ROWS, evaluateRow } from './compareRows.js';
 
 // The label column stays put while the cars scroll sideways on small screens.
 const LABEL_CELL =
-  'sticky left-0 z-(--z-raised) w-32 bg-bg p-4 text-left align-top text-meta font-semibold text-fg-muted md:w-48';
-const CAR_CELL = 'min-w-56 p-4 align-top text-sm';
+  'sticky left-0 z-(--z-raised) w-24 bg-bg p-3 text-left align-top text-meta font-semibold text-fg-muted md:w-48 md:p-4';
+// Narrow on phones so two cars fit beside the labels, with the third peeking in.
+const CAR_CELL = 'min-w-36 p-3 align-top text-sm md:min-w-56 md:p-4';
 
 // Kept small: the header row stays on screen while the rows scroll under it.
 function CarHeader({ car, onRemove }) {

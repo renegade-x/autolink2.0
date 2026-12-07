@@ -6,6 +6,7 @@ import { Pool, types } from 'pg';
 
 import { getEnv } from '../config/env.js';
 import { logger } from '../lib/logger.js';
+import { pgSslOption } from './ssl.js';
 
 // Business dates are 'YYYY-MM-DD' strings in Asia/Karachi; turning them into
 // JS Dates at machine-local midnight would shift them across zones.
@@ -29,6 +30,7 @@ export function getPool() {
       connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
       idleTimeoutMillis: IDLE_TIMEOUT_MS,
       application_name: 'autolink-api',
+      ssl: pgSslOption(env.databaseSsl, env.DATABASE_CA_FILE),
     });
     // An idle client can lose its connection (e.g. PostgreSQL restarts); the
     // pool discards it, so log and carry on instead of crashing the process.

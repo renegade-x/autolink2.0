@@ -4,10 +4,11 @@
 import process from 'node:process';
 
 import { createApp } from './app.js';
-import { EnvError, getEnv } from './config/env.js';
+import { EnvError, getEnv, startupWarnings } from './config/env.js';
 import { closePool } from './db/pool.js';
 import { startExpiryJob } from './jobs/expireRequests.js';
 import { logger } from './lib/logger.js';
+import { assertUploadDirWritable } from './lib/storage.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -47,6 +48,13 @@ async function shutdown(server, signal, jobs) {
 }
 
 const env = loadEnvOrExit();
+startupWarnings(env).forEach((warning) => logger.warn(warning));
+try {
+  await assertUploadDirWritable(env.UPLOAD_DIR);
+} catch (error) {
+  logger.fatal(`${error.message} Mount a persistent, writable volume there.`);
+  process.exit(1);
+}
 const server = createApp({ env }).listen(env.PORT, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'API failed to start');
